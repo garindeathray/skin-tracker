@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Skin Tracker">
+<title>Skin Infection Tracker</title>
+<style>
+:root{
+  --bg:#f4f6f9; --card:#fff; --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb;
+  --accent:#0f766e; --accent-2:#ccfbf1; --danger:#b91c1c; --warn:#b45309;
+  --radius:12px; --shadow:0 1px 2px rgba(0,0,0,.05),0 2px 8px rgba(0,0,0,.04);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+h1{font-size:1.5rem;margin:.2rem 0 .3rem}
+h2{font-size:1.1rem;margin:0}
+h3{font-size:.95rem;margin:1rem 0 .3rem}
+a{color:var(--accent)}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top)}
+.hwrap{max-width:1300px;margin:0 auto;display:flex;align-items:center;gap:1rem;padding:.6rem max(1rem,env(safe-area-inset-right)) .6rem max(1rem,env(safe-area-inset-left));flex-wrap:wrap}
+main#view{padding-bottom:calc(1rem + env(safe-area-inset-bottom))}
+.banner.info{background:#ecfeff;border-color:#a5f3fc;color:#164e63}
+.share-ico{display:inline-block;vertical-align:-3px;width:16px;height:16px}
+@media(max-width:760px){
+  .hwrap{gap:.4rem .6rem;padding-bottom:.3rem}
+  header .brand{flex:1}
+  header nav{order:3;flex:0 0 100%;margin:0 -.4rem}
+  #hdr-new{padding:.35rem .7rem}
+}
+.brand{font-weight:700;color:var(--accent);display:flex;align-items:center;gap:.4rem;white-space:nowrap}
+.brand svg{width:22px;height:22px}
+nav{display:flex;gap:.2rem;overflow-x:auto;flex:1}
+nav a{padding:.45rem .75rem;border-radius:8px;text-decoration:none;color:var(--muted);white-space:nowrap;font-weight:500}
+nav a:hover{background:var(--bg)}
+nav a.active{background:var(--accent-2);color:var(--accent)}
+main{max-width:1300px;margin:0 auto;padding:1rem}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:1rem;margin-bottom:1rem;min-width:0}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.75rem;flex-wrap:wrap}
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
+.btns{display:flex;gap:.4rem;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:.45rem .85rem;border-radius:8px;font:inherit;font-weight:500;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:#cbd5e1;background:#f8fafc}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn.ghost-danger{color:var(--danger)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.sm{padding:.25rem .55rem;font-size:.85rem}
+.muted{color:var(--muted)} .small{font-size:.85rem}
+.empty{color:var(--muted);font-style:italic;margin:.25rem 0}
+.pre{white-space:pre-wrap;margin:.2rem 0}
+.count{background:var(--bg);color:var(--muted);border-radius:99px;padding:0 .5rem;font-size:.8rem;font-weight:600;margin-left:.3rem}
+.num{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;border-radius:50%;color:#fff;font-weight:700;font-size:.78rem;padding:0 4px;flex-shrink:0}
+.num.big{min-width:32px;height:32px;font-size:1rem;vertical-align:middle}
+.badge{display:inline-block;font-size:.72rem;font-weight:600;border-radius:99px;padding:.05rem .5rem;margin-left:.35rem;vertical-align:middle}
+.s-active{background:#fee2e2;color:#991b1b}.s-resolved{background:#dcfce7;color:#166534}
+.s-recurring{background:#fef3c7;color:#92400e}.s-monitoring{background:#e0e7ff;color:#3730a3}
+.banner{background:#fffbeb;border:1px solid #fde68a;color:#78350f;border-radius:var(--radius);padding:.7rem 1rem;margin-bottom:1rem;display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
+
+/* dashboard */
+.dash{display:grid;grid-template-columns:minmax(280px,400px) 1fr;gap:1rem}
+.dash .card{margin:0}
+.dash + .card{margin-top:1rem}
+@media(max-width:860px){.dash{grid-template-columns:1fr}}
+.bodies{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.bodies.small{max-width:280px;margin:0 auto}
+.body-svg{width:100%;height:auto;display:block;user-select:none}
+.picker .body-svg{cursor:crosshair}
+.picker .marker{pointer-events:none}
+.marker{cursor:pointer;transition:opacity .2s}
+.marker.inactive{opacity:.12}
+.marker.hl circle{stroke:#111;stroke-width:3}
+.legend{display:flex;flex-direction:column;gap:.2rem;margin-top:.75rem}
+.leg{display:flex;align-items:center;gap:.5rem;border:0;background:none;text-align:left;font:inherit;padding:.3rem .4rem;border-radius:8px;cursor:pointer;color:inherit;transition:opacity .2s}
+.leg:hover{background:var(--bg)}
+.leg.inactive{opacity:.4}
+.leg .grow{flex:1;min-width:0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:.3rem .65rem;font:inherit;font-size:.85rem;cursor:pointer;color:var(--muted)}
+.seg button.on{background:var(--accent);color:#fff}
+.gantt-wrap{overflow-x:auto}
+.gantt{display:block}
+.gantt .g-row:hover rect.bg{fill:#ecfeff}
+.range-row{display:flex;gap:.6rem;align-items:flex-end;flex-wrap:wrap;margin-bottom:.5rem}
+.range-row label{flex:0 1 165px;min-width:0}
+@media(max-width:600px){.range-row label{flex:1 1 120px}.range-row .btn{flex:1 1 100%}}
+.range-summary{font-size:.85rem;color:var(--muted);margin-bottom:.6rem}
+.range-summary b{color:var(--ink);font-weight:600}
+.scrub{margin-top:.6rem}
+.scrub input{width:100%;accent-color:var(--accent)}
+.scrub-info{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;font-size:.9rem}
+.strip{display:flex;gap:.6rem;overflow-x:auto;padding:.3rem 0 .5rem}
+.ph{margin:0;flex:0 0 auto;width:130px;cursor:pointer}
+.ph img{width:130px;height:130px;object-fit:cover;border-radius:8px;display:block;border:1px solid var(--line)}
+.ph figcaption{font-size:.78rem;display:flex;justify-content:space-between;gap:.3rem;margin-top:.2rem}
+.ph figcaption span{color:var(--muted)}
+
+/* events */
+.ev-month{margin:1rem 0 .4rem;color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.05em}
+.ev{display:grid;grid-template-columns:64px 14px 1fr;gap:.6rem;padding:.45rem .3rem;border-radius:8px;cursor:pointer;align-items:start}
+.ev:hover{background:var(--bg)}
+.ev-date{font-size:.82rem;color:var(--muted);text-align:right;padding-top:1px}
+.ev-dot{width:12px;height:12px;border-radius:50%;margin-top:4px}
+.ev-title{font-weight:500}
+.ev-ico{margin-right:.35rem}
+.ev-thumbs{display:flex;gap:.3rem;margin-top:.3rem;flex-wrap:wrap}
+.ev-thumbs img{width:56px;height:56px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+
+/* lists & tables */
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem}
+.inf-card{cursor:pointer;display:flex;gap:.8rem;margin:0}
+.inf-card:hover{box-shadow:0 0 0 2px var(--accent-2),var(--shadow)}
+.inf-card img,.inf-card .noimg{width:84px;height:84px;object-fit:cover;border-radius:8px;flex-shrink:0;background:var(--bg)}
+.inf-card .noimg{display:flex;align-items:center;justify-content:center;color:#cbd5e1;font-size:1.8rem}
+.inf-card h3{margin:0 0 .2rem;display:flex;align-items:center;gap:.4rem}
+.tbl-wrap{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:.9rem}
+.tbl th{text-align:left;font-weight:600;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.03em;border-bottom:1px solid var(--line);padding:.45rem .5rem;white-space:nowrap}
+.tbl td{border-bottom:1px solid var(--line);padding:.5rem;vertical-align:top}
+.tbl tr.click{cursor:pointer}
+.tbl tr.click:hover td{background:#f8fafc}
+.detail{display:grid;grid-template-columns:minmax(260px,340px) 1fr;gap:1rem;align-items:start}
+.detail > .card{margin:0}
+@media(max-width:860px){.detail{grid-template-columns:1fr}}
+.loc-labels{padding-left:0;list-style:none;margin:.5rem 0}
+.loc-labels li{display:flex;gap:.4rem;align-items:center;padding:.15rem 0}
+
+/* forms & modal */
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:flex-start;justify-content:center;padding:4vh 1rem;z-index:50;overflow-y:auto}
+.modal.hidden{display:none}
+.modal-box{background:#fff;border-radius:14px;width:100%;max-width:640px;padding:1.2rem;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal.wide .modal-box{max-width:1000px}
+.modal-x{position:absolute;right:.6rem;top:.5rem;border:0;background:none;font-size:1.6rem;cursor:pointer;color:var(--muted);line-height:1}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:.75rem 1rem;margin-top:.8rem}
+.form .full{grid-column:1/-1}
+@media(max-width:600px){.form{grid-template-columns:1fr}}
+label{display:flex;flex-direction:column;gap:.25rem;font-size:.85rem;font-weight:600;color:#374151}
+input,select,textarea{font:inherit;font-weight:400;padding:.5rem .6rem;border:1px solid #d1d5db;border-radius:8px;background:#fff;color:var(--ink);width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-2);border-color:var(--accent)}
+textarea{min-height:70px;resize:vertical}
+input[type=color]{padding:2px;height:38px}
+input[type=checkbox],input[type=radio]{width:auto}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem;margin:0}
+legend{font-size:.85rem;font-weight:600;padding:0 .3rem}
+.actions{display:flex;justify-content:flex-end;gap:.5rem;margin-top:.5rem;grid-column:1/-1;flex-wrap:wrap}
+.actions .left{margin-right:auto}
+.row{display:flex;gap:.8rem;flex-wrap:wrap}
+.row > label{flex:1;min-width:140px}
+.loc-edit{list-style:none;padding:0;margin:.5rem 0 0}
+.loc-edit li{display:flex;gap:.4rem;align-items:center;margin-bottom:.35rem}
+.loc-edit input{flex:1}
+.ph-list{display:flex;flex-direction:column;gap:.6rem;margin:.8rem 0}
+.ph-item{display:grid;grid-template-columns:90px 1fr;gap:.6rem;align-items:start}
+.ph-item img{width:90px;height:90px;object-fit:cover;border-radius:8px}
+.file-btns{display:flex;gap:.5rem;flex-wrap:wrap}
+.file-btns label{display:inline-flex;flex-direction:row}
+.file-btns input{display:none}
+.lb{display:grid;grid-template-columns:1fr 280px;gap:1rem}
+.lb-img{background:#0f172a;border-radius:10px;display:flex;align-items:center;justify-content:center;min-height:300px}
+.lb-img img{max-width:100%;max-height:75vh;display:block}
+.lb-side{display:flex;flex-direction:column;gap:.6rem}
+@media(max-width:760px){.lb{grid-template-columns:1fr}}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:.8rem}
+.cmp-img{background:#0f172a;border-radius:10px;margin-top:.5rem;min-height:200px;display:flex;align-items:center;justify-content:center}
+.cmp-img img{max-width:100%;max-height:65vh}
+.cmp-cap{font-size:.85rem;margin-top:.3rem}
+.toast{position:fixed;bottom:1.2rem;left:50%;transform:translateX(-50%) translateY(calc(100% + 4rem));background:#111827;color:#fff;padding:.6rem 1rem;border-radius:10px;transition:transform .25s;z-index:60;max-width:90vw}
+.toast.show{transform:translateX(-50%) translateY(calc(-1 * env(safe-area-inset-bottom)))}
+.chk-list{display:flex;flex-wrap:wrap;gap:.4rem 1rem;margin-top:.8rem}
+.chk{flex-direction:row;align-items:center;gap:.4rem;font-weight:500}
+.kv{border-collapse:collapse}
+.kv td{padding:.15rem .9rem .15rem 0;vertical-align:top}
+.kv td:first-child{color:var(--muted);white-space:nowrap}
+.welcome ol{padding-left:1.2rem}
+.welcome li{margin:.3rem 0}
+.danger-zone{border:1px solid #fecaca}
+
+/* report */
+.report h1{font-size:1.4rem}
+.report h2{margin:1.4rem 0 .5rem;padding-bottom:.25rem;border-bottom:2px solid var(--ink)}
+.rep-head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid var(--accent);padding-bottom:.4rem;margin-bottom:.8rem}
+.rep-maps{display:grid;grid-template-columns:260px 1fr;gap:1rem;align-items:start}
+@media(max-width:760px){.rep-maps{grid-template-columns:1fr}}
+.rep-maps .gantt,.report .gantt{max-width:100%;height:auto}
+.rep-photos{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.rep-photos figure{margin:0;break-inside:avoid}
+.rep-photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.rep-photos figcaption{font-size:.78rem}
+.rep-inf-top{display:grid;grid-template-columns:150px 1fr;gap:1rem}
+@media print{
+  @page{margin:14mm}
+  header,.no-print,.toast,.modal{display:none!important}
+  body{background:#fff;font-size:11pt}
+  main{padding:0;max-width:none}
+  .card{box-shadow:none;padding:0;border:0}
+  .rep-inf{break-before:page}
+  .tbl{font-size:9pt}
+  tr,figure{break-inside:avoid}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<header><div class="hwrap">
+  <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="3"/><path d="M12 8v8M7 11h10M9 22l3-6 3 6"/></svg>Skin Tracker</div>
+  <nav>
+    <a href="#dashboard">Dashboard</a><a href="#infections">Infections</a><a href="#meds">Medications</a>
+    <a href="#tests">Test results</a><a href="#report">Report</a><a href="#data">Backup &amp; data</a>
+  </nav>
+  <button class="btn primary" id="hdr-new">+ New infection</button>
+</div></header>
+<main id="view"></main>
+<div id="modal" class="modal hidden"><div class="modal-box"><button class="modal-x" title="Close" data-close>&times;</button><div id="modal-body"></div></div></div>
+<div id="toast" class="toast"></div>
+
+<script>
+'use strict';
+/* ============================================================
+   Utilities
+   ============================================================ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const view = $('#view');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
+const pad = n => String(n).padStart(2, '0');
+const toISO = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const todayISO = () => toISO(new Date());
+const parseISO = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const dayNum = s => { const [y, m, d] = s.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
+const fromDayNum = n => new Date(n * 864e5).toISOString().slice(0, 10);
+const fmt = s => s ? parseISO(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+const fmtShort = s => parseISO(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+const monthLabel = s => parseISO(s).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+const trunc = (s, n) => (s = String(s ?? '')).length > n ? s.slice(0, n - 1) + '…' : s;
+const byKey = k => (a, b) => (a[k] || '').localeCompare(b[k] || '');
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const PALETTE = ['#e11d48', '#2563eb', '#d97706', '#059669', '#7c3aed', '#db2777', '#0891b2', '#65a30d', '#dc2626', '#4f46e5', '#ea580c', '#0d9488'];
+const RANGE_DAYS = { '3m': 92, '6m': 183, '1y': 366 };
+const STATUS = { active: 'Active', resolved: 'Resolved', recurring: 'Recurring', monitoring: 'Monitoring' };
+const statusBadge = inf => `<span class="badge s-${inf.status}">${STATUS[inf.status] || inf.status}</span>`;
+function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), ms); }
+const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const IS_STANDALONE = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const SHARE_ICON = '<svg class="share-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M8 7l4-4 4 4M5 11v9h14v-9"/></svg>';
+function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
+function durationText(start, end) { const d = (end ? dayNum(end) : dayNum(todayISO())) - dayNum(start) + 1; return plural(Math.max(d, 1), 'day'); }
+
+/* ============================================================
+   Local database (IndexedDB) — nothing ever leaves the device
+   ============================================================ */
+const DB_NAME = 'skin-infection-tracker', DB_VER = 1;
+const STORES = ['infections', 'photos', 'notes', 'meds', 'tests', 'files', 'settings'];
+let db; const state = {};
+function openDB() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(DB_NAME, DB_VER);
+    r.onupgradeneeded = () => { for (const s of STORES) if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s, { keyPath: 'id' }); };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+function tx(store, mode, fn) {
+  return new Promise((res, rej) => {
+    const t = db.transaction(store, mode); const r = fn(t.objectStore(store));
+    t.oncomplete = () => res(r && typeof r === 'object' && 'result' in r ? r.result : undefined);
+    t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('Transaction aborted'));
+  });
+}
+async function loadAll() { for (const s of STORES) state[s] = await tx(s, 'readonly', st => st.getAll()); }
+function upsertState(store, rec) { const a = state[store]; const i = a.findIndex(x => x.id === rec.id); if (i >= 0) a[i] = rec; else a.push(rec); }
+async function save(store, rec) {
+  rec.updatedAt = new Date().toISOString(); if (!rec.createdAt) rec.createdAt = rec.updatedAt;
+  try { await tx(store, 'readwrite', s => s.put(rec)); }
+  catch (e) { alert('Could not save: ' + (e && e.name === 'QuotaExceededError' ? 'device storage is full.' : e.message)); throw e; }
+  upsertState(store, rec); requestPersist();
+}
+async function remove(store, id) { await tx(store, 'readwrite', s => s.delete(id)); state[store] = state[store].filter(x => x.id !== id); }
+let persistAsked = false;
+function requestPersist() { if (persistAsked) return; persistAsked = true; navigator.storage?.persist?.().catch(() => {}); }
+const getSetting = id => state.settings.find(s => s.id === id);
+
+/* ---------- accessors ---------- */
+const infById = id => state.infections.find(i => i.id === id);
+const sortedInfections = () => [...state.infections].sort((a, b) => a.startDate.localeCompare(b.startDate) || (a.createdAt || '').localeCompare(b.createdAt || ''));
+const infNum = id => sortedInfections().findIndex(i => i.id === id) + 1;
+const photosOf = id => state.photos.filter(p => p.infectionId === id).sort(byKey('date'));
+const isActiveOn = (inf, d) => inf && dayNum(inf.startDate) <= d && (!inf.endDate || dayNum(inf.endDate) >= d);
+const isCurrentMed = m => !m.endDate || m.endDate >= todayISO();
+const nextColor = () => PALETTE[state.infections.length % PALETTE.length];
+
+/* ============================================================
+   Body outline (SVG)
+   ============================================================ */
+const BODY_SHAPES = [
+  { p: 'thighA', t: 'limb', d: 'M84,206 L80,318', w: 34 }, { p: 'thighB', t: 'limb', d: 'M116,206 L120,318', w: 34 },
+  { p: 'shinA', t: 'limb', d: 'M80,318 L78,416', w: 25 }, { p: 'shinB', t: 'limb', d: 'M120,318 L122,416', w: 25 },
+  { p: 'footA', t: 'ell', cx: 75, cy: 430, rx: 13, ry: 8 }, { p: 'footB', t: 'ell', cx: 125, cy: 430, rx: 13, ry: 8 },
+  { p: 'upperArmA', t: 'limb', d: 'M67,94 L51,168', w: 23 }, { p: 'upperArmB', t: 'limb', d: 'M133,94 L149,168', w: 23 },
+  { p: 'forearmA', t: 'limb', d: 'M51,168 L41,246', w: 19 }, { p: 'forearmB', t: 'limb', d: 'M149,168 L159,246', w: 19 },
+  { p: 'handA', t: 'ell', cx: 38, cy: 265, rx: 9, ry: 15 }, { p: 'handB', t: 'ell', cx: 162, cy: 265, rx: 9, ry: 15 },
+  { p: 'torso', t: 'path', d: 'M62,84 Q100,70 138,84 Q143,112 139,140 Q133,172 136,212 Q100,226 64,212 Q67,172 61,140 Q57,112 62,84 Z' },
+  { p: 'neck', t: 'rect', x: 90, y: 50, w: 20, h: 30 },
+  { p: 'head', t: 'ell', cx: 100, cy: 32, rx: 19, ry: 24 },
+];
+const LINE = '#64748b', SKIN = '#f1f5f9';
+function shapeSVG(s, outline) {
+  const col = outline ? LINE : SKIN, dp = `data-part="${s.p}"`;
+  if (s.t === 'limb') return `<path ${dp} d="${s.d}" fill="none" stroke="${col}" stroke-width="${s.w + (outline ? 3 : 0)}" stroke-linecap="round"/>`;
+  const st = outline ? ` stroke="${col}" stroke-width="3"` : '';
+  if (s.t === 'path') return `<path ${dp} d="${s.d}" fill="${col}"${st}/>`;
+  if (s.t === 'rect') return `<rect ${dp} x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" fill="${col}"${st}/>`;
+  return `<ellipse ${dp} cx="${s.cx}" cy="${s.cy}" rx="${s.rx}" ry="${s.ry}" fill="${col}"${st}/>`;
+}
+const BODY_BASE = BODY_SHAPES.map(s => shapeSVG(s, true)).join('') + BODY_SHAPES.map(s => shapeSVG(s, false)).join('');
+function bodySVG(view, markers = []) {
+  const detail = view === 'front'
+    ? `<circle cx="100" cy="180" r="1.6" fill="${LINE}" pointer-events="none"/>`
+    : `<path d="M100,88 L100,190 M100,196 L100,216" stroke="#cbd5e1" stroke-width="1.5" pointer-events="none"/>`;
+  const [l, r] = view === 'front' ? ['R', 'L'] : ['L', 'R'];
+  const mk = markers.map(m => `<g class="marker ${m.cls || ''}" data-inf="${m.id}" transform="translate(${m.x},${m.y})">
+    <circle r="8" fill="${m.color}" stroke="#fff" stroke-width="2"/>
+    <text y="3.2" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">${m.num}</text>
+    <title>${esc(m.title)}</title></g>`).join('');
+  return `<svg class="body-svg" data-view="${view}" viewBox="0 0 200 462" xmlns="http://www.w3.org/2000/svg">
+    ${BODY_BASE}${detail}
+    <text x="100" y="456" text-anchor="middle" font-size="11" font-weight="700" fill="#94a3b8" letter-spacing="2" font-family="system-ui,sans-serif">${view.toUpperCase()}</text>
+    <text x="14" y="456" font-size="12" font-weight="700" fill="#94a3b8" font-family="system-ui,sans-serif">${l}</text>
+    <text x="186" y="456" text-anchor="end" font-size="12" font-weight="700" fill="#94a3b8" font-family="system-ui,sans-serif">${r}</text>
+    ${mk}</svg>`;
+}
+function infMarkers(infs, view) {
+  return infs.flatMap(inf => (inf.locations || []).filter(l => l.view === view).map(l => ({
+    x: l.x, y: l.y, color: inf.color, num: infNum(inf.id), id: inf.id, title: `${inf.name} — ${l.label}`,
+  })));
+}
+function bodiesHTML(infs, cls = '') { return `<div class="bodies ${cls}">${bodySVG('front', infMarkers(infs, 'front'))}${bodySVG('back', infMarkers(infs, 'back'))}</div>`; }
+function svgPoint(svg, e) { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); }
+function regionLabel(part, view, x, y) {
+  const back = view === 'back', imgLeft = x < 100;
+  const side = back ? (imgLeft ? 'Left' : 'Right') : (imgLeft ? 'Right' : 'Left');
+  const base = part.replace(/[AB]$/, ''), rear = back ? ' (back)' : '';
+  switch (base) {
+    case 'head': return back ? 'Back of head / scalp' : (y < 20 ? 'Forehead / scalp' : 'Face');
+    case 'neck': return back ? 'Back of neck' : 'Front of neck';
+    case 'torso': {
+      let r;
+      if (y < 106 && (x < 74 || x > 126)) r = back ? 'shoulder blade' : 'shoulder / armpit';
+      else if (y < 140) r = back ? 'upper back' : 'chest';
+      else if (y < 186) r = back ? 'lower back' : 'abdomen';
+      else r = back ? 'buttock' : 'groin / hip';
+      if (Math.abs(x - 100) < 6) return r.charAt(0).toUpperCase() + r.slice(1) + ' (centre)';
+      return `${side} ${r}`;
+    }
+    case 'upperArm': return `${side} upper arm${rear}`;
+    case 'forearm': return `${side} forearm${rear}`;
+    case 'hand': return back ? `Back of ${side.toLowerCase()} hand` : `${side} palm`;
+    case 'thigh': return `${side} thigh${rear}`;
+    case 'shin': return back ? `${side} calf` : `${side} shin`;
+    case 'foot': return back ? `${side} heel` : `${side} foot`;
+  }
+  return 'Location';
+}
+
+/* ============================================================
+   Timeline (Gantt) SVG
+   ============================================================ */
+// win (optional) = { from, to } as day numbers: show exactly that period and only what falls in it.
+function ganttSVG({ width, infs, win = null, includeGeneral = true, clipId = 'gc' }) {
+  const t = dayNum(todayISO());
+  const ids = new Set(infs.map(i => i.id));
+  const inWin = (s, e) => !win || (s && dayNum(s) <= win.to && (e ? dayNum(e) : t) >= win.from);
+  const inWinDay = d => !win || (d && dayNum(d) >= win.from && dayNum(d) <= win.to);
+  const medsFor = id => state.meds.filter(m => m.infectionId === id && inWin(m.startDate, m.endDate)).sort(byKey('startDate'));
+  const genMeds = includeGeneral ? state.meds.filter(m => !infById(m.infectionId) && inWin(m.startDate, m.endDate)).sort(byKey('startDate')) : [];
+  const genTests = includeGeneral ? state.tests.filter(x => !infById(x.infectionId) && inWinDay(x.dateTaken)) : [];
+  const dates = [];
+  infs.forEach(i => dates.push(i.startDate, i.endDate));
+  infs.flatMap(i => medsFor(i.id)).concat(genMeds).forEach(m => dates.push(m.startDate, m.endDate));
+  state.tests.filter(x => ids.has(x.infectionId)).concat(genTests).forEach(x => dates.push(x.dateTaken));
+  state.photos.filter(p => ids.has(p.infectionId)).forEach(p => dates.push(p.date));
+  state.notes.filter(n => ids.has(n.infectionId)).forEach(n => dates.push(n.date));
+  const nums = dates.filter(Boolean).map(dayNum);
+  const dataMin = nums.length ? Math.min(...nums) : t, dataMax = Math.max(t, ...nums);
+  let min, max;
+  if (win) { min = win.from; max = win.to + 1; }
+  else {
+    min = nums.length ? dataMin : t - 30; max = dataMax;
+    const padd = Math.max(2, Math.round((max - min) * 0.03));
+    min -= padd; max += padd;
+    if (max - min < 21) min = max - 21;
+  }
+
+  const rows = [];
+  infs.forEach(inf => { rows.push({ k: 'inf', inf, h: 32 }); medsFor(inf.id).forEach(m => rows.push({ k: 'med', m, color: inf.color, h: 20 })); });
+  if (genMeds.length || genTests.length) { rows.push({ k: 'gen', h: 28 }); genMeds.forEach(m => rows.push({ k: 'med', m, color: '#64748b', h: 20 })); }
+  const top = 26, H = top + rows.reduce((s, r) => s + r.h, 0) + 6;
+  const labelW = Math.round(Math.min(180, Math.max(110, width * 0.28))), plotW = width - labelW - 8;
+  const X = d => labelW + (d - min) / (max - min) * plotW;
+  const lc = Math.floor(labelW / 7.2);
+  let s = `<svg class="gantt" width="${width}" height="${H}" viewBox="0 0 ${width} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+    <defs><clipPath id="${clipId}"><rect x="${labelW}" y="0" width="${plotW}" height="${H}"/></clipPath></defs>`;
+  // ticks
+  const span = max - min, ticks = [];
+  if (span <= 21) { const every = Math.max(1, Math.ceil(48 / (plotW / span))); for (let d = min; d < max; d++) if ((d - min) % every === 0) ticks.push([d, fmtShort(fromDayNum(d))]); }
+  else if (span <= 100) { for (let d = min; d <= max; d++) if (new Date(d * 864e5).getUTCDay() === 1) ticks.push([d, fmtShort(fromDayNum(d))]); }
+  else {
+    const step = span > 1500 ? 12 : span > 700 ? 6 : span > 360 ? 3 : 1;
+    const d0 = new Date(min * 864e5); let y = d0.getUTCFullYear(), m = d0.getUTCMonth() + 1;
+    for (;;) { if (m > 11) { m = 0; y++; } const d = Math.round(Date.UTC(y, m, 1) / 864e5); if (d > max) break;
+      if (m % step === 0) ticks.push([d, new Date(d * 864e5).toLocaleDateString('en-GB', { month: 'short', year: '2-digit', timeZone: 'UTC' })]); m++; }
+  }
+  ticks.forEach(([d, lab]) => { const x = X(d); s += `<line x1="${x}" x2="${x}" y1="${top - 4}" y2="${H}" stroke="#e5e7eb"/><text x="${x + 3}" y="${top - 9}" font-size="10.5" fill="#6b7280">${esc(lab)}</text>`; });
+  let y = top;
+  rows.forEach((r, ri) => {
+    const cy = y + r.h / 2, bg = `<rect class="bg" x="0" y="${y}" width="${width}" height="${r.h}" fill="${ri % 2 ? '#fff' : '#f8fafc'}" fill-opacity=".7"/>`;
+    if (r.k === 'inf') {
+      const inf = r.inf, sd = dayNum(inf.startDate), ed = inf.endDate ? dayNum(inf.endDate) : t;
+      let marks = '';
+      state.notes.filter(n => n.infectionId === inf.id).forEach(n => { marks += `<rect x="${X(dayNum(n.date) + .5) - 1}" y="${y + 9}" width="2" height="${r.h - 18}" fill="#fff" opacity=".9"><title>Note ${fmt(n.date)}${n.severity !== '' && n.severity != null ? ' · severity ' + n.severity + '/10' : ''}</title></rect>`; });
+      photosOf(inf.id).forEach(p => { marks += `<circle cx="${X(dayNum(p.date) + .5)}" cy="${cy}" r="4" fill="#fff" stroke="#1f2937" stroke-width="1.2"><title>Photo ${fmt(p.date)}</title></circle>`; });
+      state.tests.filter(x => x.infectionId === inf.id && x.dateTaken).forEach(x => { const tx = X(dayNum(x.dateTaken) + .5); marks += `<path d="M${tx},${cy - 6} l6,6 l-6,6 l-6,-6z" fill="#1f2937" stroke="#fff"><title>Test: ${esc(x.name)} (${fmt(x.dateTaken)})</title></path>`; });
+      s += `<g class="g-row" data-inf="${inf.id}" style="cursor:pointer">${bg}
+        <text x="6" y="${cy + 4}" font-size="12.5" font-weight="600" fill="#1f2937">${esc(trunc(infNum(inf.id) + '. ' + inf.name, lc))}</text>
+        <g clip-path="url(#${clipId})"><rect x="${X(sd)}" y="${y + 7}" width="${Math.max(4, X(ed + 1) - X(sd))}" height="${r.h - 14}" rx="5" fill="${inf.color}" opacity="${inf.endDate ? .55 : .9}"/>${marks}</g>
+        <title>${esc(inf.name)}: ${fmt(inf.startDate)} – ${inf.endDate ? fmt(inf.endDate) : 'ongoing'}</title></g>`;
+    } else if (r.k === 'med') {
+      const m = r.m, sd = dayNum(m.startDate), ed = m.endDate ? dayNum(m.endDate) : t;
+      s += `<g data-edit="meds:${m.id}" style="cursor:pointer">${bg}<text x="16" y="${cy + 4}" font-size="11" fill="#475569">💊 ${esc(trunc(m.name, lc - 4))}</text>
+        <g clip-path="url(#${clipId})"><rect x="${X(sd)}" y="${y + 5}" width="${Math.max(4, X(ed + 1) - X(sd))}" height="${r.h - 10}" rx="4" fill="${r.color}" fill-opacity=".22" stroke="${r.color}"/></g>
+        <title>${esc(m.name)} ${esc(m.dose || '')} ${esc(m.frequency || '')}: ${fmt(m.startDate)} – ${m.endDate ? fmt(m.endDate) : 'ongoing'}</title></g>`;
+    } else {
+      let marks = '';
+      genTests.filter(x => x.dateTaken).forEach(x => { const tx = X(dayNum(x.dateTaken) + .5); marks += `<path data-edit="tests:${x.id}" style="cursor:pointer" d="M${tx},${cy - 6} l6,6 l-6,6 l-6,-6z" fill="#475569" stroke="#fff"><title>Test: ${esc(x.name)} (${fmt(x.dateTaken)})</title></path>`; });
+      s += `<g>${bg}<text x="6" y="${cy + 4}" font-size="12" font-weight="600" fill="#64748b">General / other</text><g clip-path="url(#${clipId})">${marks}</g></g>`;
+    }
+    y += r.h;
+  });
+  const tx = X(t + .5);
+  s += `<line x1="${tx}" x2="${tx}" y1="${top - 4}" y2="${H}" stroke="#0f766e" stroke-dasharray="3 3"/>`;
+  s += `<line id="${clipId}-scrub" x1="0" x2="0" y1="${top - 4}" y2="${H}" stroke="#111827" stroke-width="2" visibility="hidden"/>`;
+  if (!rows.length) s += `<text x="${width / 2}" y="${top + 20}" text-anchor="middle" fill="#9ca3af" font-size="13">${win ? 'Nothing recorded in this period' : 'No infections recorded yet'}</text>`;
+  s += '</svg>';
+  return { svg: s, X, min, max, dataMin, dataMax };
+}
+
+/* ============================================================
+   Events (chronological list)
+   ============================================================ */
+function collectEvents(infId) {
+  const inc = id => !infId || id === infId, ev = [];
+  const col = id => infById(id)?.color || '#94a3b8';
+  state.infections.filter(i => inc(i.id)).forEach(i => {
+    ev.push({ date: i.startDate, icon: '🔴', color: i.color, go: '#infection/' + i.id, title: `Infection started: ${i.name}`, sub: (i.locations || []).map(l => l.label).join(', ') });
+    if (i.endDate) ev.push({ date: i.endDate, icon: '✅', color: i.color, go: '#infection/' + i.id, title: `Resolved: ${i.name}` });
+  });
+  const groups = {};
+  state.photos.filter(p => inc(p.infectionId)).forEach(p => { (groups[p.infectionId + '|' + p.date] ||= []).push(p); });
+  Object.values(groups).forEach(ps => { const inf = infById(ps[0].infectionId);
+    ev.push({ date: ps[0].date, icon: '📷', color: col(ps[0].infectionId), go: '#infection/' + ps[0].infectionId, title: `${plural(ps.length, 'photo')}${inf ? ' — ' + inf.name : ''}`, thumbs: ps, sub: ps.map(p => p.note).filter(Boolean).join(' · ') }); });
+  state.notes.filter(n => inc(n.infectionId)).forEach(n => {
+    const bits = [n.severity !== '' && n.severity != null ? `Severity ${n.severity}/10` : '', n.pain !== '' && n.pain != null ? `Pain ${n.pain}/10` : '', n.size, n.temperature ? n.temperature + '°C' : '', n.appearance].filter(Boolean);
+    ev.push({ date: n.date, icon: '📝', color: col(n.infectionId), edit: 'notes:' + n.id, title: `Progress note${infById(n.infectionId) ? ' — ' + infById(n.infectionId).name : ''}`, sub: [bits.join(' · '), n.text].filter(Boolean).join(' — ') });
+  });
+  state.meds.filter(m => !infId || m.infectionId === infId).forEach(m => {
+    ev.push({ date: m.startDate, icon: '💊', color: col(m.infectionId), edit: 'meds:' + m.id, title: `Started ${m.name}`, sub: [m.dose, m.route, m.frequency, m.prescriber && 'by ' + m.prescriber].filter(Boolean).join(' · ') });
+    if (m.endDate) ev.push({ date: m.endDate, icon: '⏹️', color: col(m.infectionId), edit: 'meds:' + m.id, title: `Finished ${m.name}`, sub: m.response });
+  });
+  state.tests.filter(x => !infId || x.infectionId === infId).forEach(x => {
+    if (x.dateTaken) ev.push({ date: x.dateTaken, icon: '🧪', color: col(x.infectionId), edit: 'tests:' + x.id, title: `Test taken: ${x.name}`, sub: x.type });
+    if (x.dateResult) ev.push({ date: x.dateResult, icon: '📄', color: col(x.infectionId), edit: 'tests:' + x.id, title: `Result: ${x.name}`, sub: [x.organism, x.result].filter(Boolean).join(' — ') });
+  });
+  return ev.filter(e => e.date).sort((a, b) => b.date.localeCompare(a.date));
+}
+function eventsHTML(infId, win = null) {
+  const ev = collectEvents(infId).filter(e => !win || (dayNum(e.date) >= win.from && dayNum(e.date) <= win.to));
+  if (!ev.length) return `<p class="empty">${win ? 'Nothing recorded in this period.' : 'Nothing recorded yet.'}</p>`;
+  let html = '', last = '';
+  ev.forEach(e => {
+    const m = monthLabel(e.date); if (m !== last) { html += `<h4 class="ev-month">${m}</h4>`; last = m; }
+    html += `<div class="ev" ${e.go ? `data-go="${e.go}"` : ''} ${e.edit ? `data-edit="${e.edit}"` : ''}>
+      <div class="ev-date">${fmtShort(e.date)}</div><div class="ev-dot" style="background:${e.color}"></div>
+      <div><div class="ev-title"><span class="ev-ico">${e.icon}</span>${esc(e.title)}</div>
+      ${e.sub ? `<div class="muted small">${esc(trunc(e.sub, 220))}</div>` : ''}
+      ${e.thumbs ? `<div class="ev-thumbs">${e.thumbs.map(p => `<img src="${p.thumb}" data-photo="${p.id}" alt="">`).join('')}</div>` : ''}</div></div>`;
+  });
+  return html;
+}
+
+/* ============================================================
+   Modal, lightbox, object URLs
+   ============================================================ */
+// Temporary image URLs, kept in two pools so closing a popup never breaks images on the page behind it.
+const urlPools = { modal: [], page: [] };
+let modalKeys = null;
+const objURL = (b, pool = 'modal') => { const u = URL.createObjectURL(b); urlPools[pool].push(u); return u; };
+function revokeURLs(pool = 'modal') { urlPools[pool].forEach(u => URL.revokeObjectURL(u)); urlPools[pool] = []; }
+function openModal(html, { wide = false } = {}) {
+  const m = $('#modal'); modalKeys = null;
+  $('#modal-body').innerHTML = html; m.classList.toggle('wide', wide); m.classList.remove('hidden'); m.scrollTop = 0;
+  return $('#modal-body');
+}
+function closeModal() { $('#modal').classList.add('hidden'); $('#modal-body').innerHTML = ''; modalKeys = null; revokeURLs(); }
+$('#modal').addEventListener('click', e => { if (e.target.closest('[data-close]')) closeModal(); });
+document.addEventListener('keydown', e => {
+  if ($('#modal').classList.contains('hidden')) return;
+  if (e.key === 'Escape') closeModal(); else if (modalKeys && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) modalKeys(e);
+});
+
+function openLightbox(list, idx) {
+  let i = idx;
+  const show = () => {
+    const p = list[i], inf = infById(p.infectionId);
+    revokeURLs('modal'); // free the previous photo before creating the next one's URL
+    const box = openModal(`<div class="lb"><div class="lb-img"><img src="${objURL(p.blob)}" alt=""></div><div class="lb-side">
+      <h2>${esc(inf ? infNum(inf.id) + '. ' + inf.name : 'Photo')}</h2>
+      <div class="muted small">Photo ${i + 1} of ${list.length}${inf ? ` · Day ${dayNum(p.date) - dayNum(inf.startDate) + 1} of infection` : ''}</div>
+      <label>Date taken<input type="date" id="lb-date"></label>
+      <label>Note<textarea id="lb-note" placeholder="e.g. size, colour, after 3 days of antibiotics"></textarea></label>
+      <div class="btns"><button class="btn" id="lb-prev" ${i === 0 ? 'disabled' : ''}>‹ Previous</button><button class="btn" id="lb-next" ${i === list.length - 1 ? 'disabled' : ''}>Next ›</button></div>
+      <div class="btns" style="margin-top:auto"><button class="btn ghost-danger" id="lb-del">Delete photo</button><button class="btn primary" id="lb-save">Save changes</button></div>
+    </div></div>`, { wide: true });
+    $('#lb-date', box).value = p.date; $('#lb-note', box).value = p.note || '';
+    $('#lb-prev', box).onclick = () => { if (i > 0) { i--; show(); } };
+    $('#lb-next', box).onclick = () => { if (i < list.length - 1) { i++; show(); } };
+    $('#lb-save', box).onclick = async () => { p.date = $('#lb-date', box).value || p.date; p.note = $('#lb-note', box).value; await save('photos', p); toast('Photo updated'); render(); };
+    $('#lb-del', box).onclick = async () => { if (!confirm('Delete this photo permanently?')) return; await remove('photos', p.id); closeModal(); render(); toast('Photo deleted'); };
+    modalKeys = e => { if (e.key === 'ArrowLeft' && i > 0) { i--; show(); } if (e.key === 'ArrowRight' && i < list.length - 1) { i++; show(); } };
+  };
+  show();
+}
+function openPhotoById(id) { const p = state.photos.find(x => x.id === id); if (!p) return; const list = photosOf(p.infectionId); openLightbox(list, list.findIndex(x => x.id === id)); }
+
+function comparePhotos(list) {
+  const inf = infById(list[0].infectionId);
+  const opts = list.map((p, i) => `<option value="${i}">${fmt(p.date)}${p.note ? ' – ' + esc(trunc(p.note, 30)) : ''}</option>`).join('');
+  const box = openModal(`<h2>Compare photos — ${esc(inf?.name || '')}</h2>
+    <div class="cmp"><div><select id="c1">${opts}</select><div class="cmp-img" id="ci1"></div><div class="cmp-cap" id="cc1"></div></div>
+    <div><select id="c2">${opts}</select><div class="cmp-img" id="ci2"></div><div class="cmp-cap" id="cc2"></div></div></div>
+    <p class="muted small" id="cdiff"></p>`, { wide: true });
+  const urls = list.map(() => null);
+  const url = i => urls[i] ||= objURL(list[i].blob);
+  const upd = () => {
+    const a = +$('#c1', box).value, b = +$('#c2', box).value;
+    [[a, 1], [b, 2]].forEach(([i, n]) => { const p = list[i]; $('#ci' + n, box).innerHTML = `<img src="${url(i)}" alt="">`;
+      $('#cc' + n, box).innerHTML = `<b>${fmt(p.date)}</b>${inf ? ` · Day ${dayNum(p.date) - dayNum(inf.startDate) + 1}` : ''}${p.note ? '<br>' + esc(p.note) : ''}`; });
+    $('#cdiff', box).textContent = `${plural(Math.abs(dayNum(list[b].date) - dayNum(list[a].date)), 'day')} apart.`;
+  };
+  $('#c1', box).value = 0; $('#c2', box).value = list.length - 1;
+  $('#c1', box).onchange = $('#c2', box).onchange = upd; upd();
+}
+
+/* ============================================================
+   Image processing
+   ============================================================ */
+function loadImg(file) {
+  return new Promise((res, rej) => { const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { res(im); URL.revokeObjectURL(u); }; im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('Could not read image ' + file.name)); }; im.src = u; });
+}
+function resizeImg(im, max, q, asDataURL) {
+  const s = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+  const w = Math.round(im.naturalWidth * s), h = Math.round(im.naturalHeight * s);
+  const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0, w, h);
+  if (asDataURL) return { data: c.toDataURL('image/jpeg', q), w, h };
+  return new Promise(r => c.toBlob(b => r({ data: b, w, h }), 'image/jpeg', q));
+}
+async function processImage(file) {
+  const im = await loadImg(file);
+  const big = await resizeImg(im, 1800, 0.85, false), th = resizeImg(im, 320, 0.75, true);
+  return { blob: big.data, thumb: th.data, w: big.w, h: big.h };
+}
+
+/* ============================================================
+   Forms
+   ============================================================ */
+const SCALE = Array.from({ length: 11 }, (_, i) => String(i));
+const FORMS = {
+  notes: { store: 'notes', title: 'progress note', fields: [
+    ['infectionId', 'Infection', 'infsel', { required: true }], ['date', 'Date', 'date', { required: true }],
+    ['severity', 'Overall severity (0 = none, 10 = worst)', 'select', { options: SCALE, blank: true }],
+    ['pain', 'Pain (0–10)', 'select', { options: SCALE, blank: true }],
+    ['size', 'Size', 'text', { ph: 'e.g. 3 × 2 cm' }], ['temperature', 'Temperature (°C)', 'text', { ph: 'e.g. 37.8' }],
+    ['appearance', 'Appearance', 'text', { ph: 'red, swollen, hot, weeping, crusting, pus…', full: true }],
+    ['text', 'Notes', 'textarea', { ph: 'How it looks/feels, spreading, fever, chills, anything a doctor should know', full: true }],
+  ] },
+  meds: { store: 'meds', title: 'medication', fields: [
+    ['name', 'Medication', 'text', { required: true, ph: 'e.g. Flucloxacillin' }], ['dose', 'Dose', 'text', { ph: 'e.g. 500 mg' }],
+    ['route', 'How taken', 'select', { options: ['Oral (tablet/liquid)', 'Topical (cream/ointment)', 'IV (drip)', 'Injection', 'Dressing', 'Other'], blank: true }],
+    ['frequency', 'Frequency', 'text', { ph: 'e.g. 4 times a day' }],
+    ['startDate', 'Start date', 'date', { required: true }], ['endDate', 'End date', 'date'],
+    ['infectionId', 'For infection', 'infsel'], ['prescriber', 'Prescribed by', 'text', { ph: 'GP, A&E, dermatology, pharmacy…' }],
+    ['response', 'Effect / side effects', 'textarea', { ph: 'Did it help? Any reactions?', full: true }],
+    ['notes', 'Notes', 'textarea', { full: true }],
+  ] },
+  tests: { store: 'tests', title: 'test result', fields: [
+    ['type', 'Test type', 'select', { options: ['Wound swab / culture', 'Blood test', 'Biopsy', 'Urine test', 'Nasal / MRSA screen', 'Imaging (ultrasound, X-ray, MRI)', 'Allergy test', 'Other'] }],
+    ['name', 'Test name / description', 'text', { required: true, ph: 'e.g. Wound swab MC&S' }],
+    ['dateTaken', 'Date taken', 'date', { required: true }], ['dateResult', 'Date of result', 'date'],
+    ['infectionId', 'For infection', 'infsel'], ['requestedBy', 'Requested by / lab', 'text'],
+    ['organism', 'Organism found', 'text', { ph: 'e.g. Staphylococcus aureus (MSSA)', full: true }],
+    ['result', 'Result summary', 'textarea', { ph: 'e.g. CRP 45, WBC 12.1 / heavy growth…', full: true }],
+    ['sensitivity', 'Antibiotic sensitivities', 'textarea', { ph: 'Sensitive to: … / Resistant to: …', full: true }],
+    ['notes', 'Notes', 'textarea', { full: true }],
+  ] },
+  profile: { store: 'settings', title: 'patient details', noDelete: true, fields: [
+    ['name', 'Name', 'text'], ['dob', 'Date of birth', 'date'],
+    ['hospitalNumber', 'NHS / hospital number', 'text'], ['gp', 'GP / practice', 'text'],
+    ['allergies', 'Allergies (incl. drug allergies)', 'textarea', { full: true }],
+    ['conditions', 'Other medical conditions', 'textarea', { full: true }],
+    ['notes', 'Other notes for clinicians', 'textarea', { full: true }],
+  ] },
+};
+function fieldHTML([key, label, type, o = {}]) {
+  const req = o.required ? ' required' : '', ph = o.ph ? ` placeholder="${esc(o.ph)}"` : '', cls = o.full || type === 'textarea' ? ' class="full"' : '';
+  let input;
+  if (type === 'textarea') input = `<textarea name="${key}"${ph}${req}></textarea>`;
+  else if (type === 'select') input = `<select name="${key}"${req}>${o.blank ? '<option value="">—</option>' : ''}${o.options.map(x => `<option>${esc(x)}</option>`).join('')}</select>`;
+  else if (type === 'infsel') input = `<select name="${key}"${req}>${o.required ? '' : '<option value="">— General / not linked —</option>'}${sortedInfections().map(i => `<option value="${i.id}">${infNum(i.id)}. ${esc(i.name)}</option>`).join('')}</select>`;
+  else input = `<input type="${type}" name="${key}"${ph}${req}>`;
+  return `<label${cls}>${esc(label)}${o.required ? ' *' : ''}${input}</label>`;
+}
+function recordForm(formKey, rec, defaults = {}) {
+  const cfg = FORMS[formKey], isNew = !rec;
+  if (formKey === 'notes' && !state.infections.length) { alert('Add an infection first.'); return; }
+  rec = rec ? { ...rec } : { id: uid(), ...defaults };
+  cfg.fields.forEach(([k, , type, o = {}]) => { if (isNew && type === 'date' && o.required && !rec[k]) rec[k] = todayISO(); });
+  const isTest = formKey === 'tests';
+  const box = openModal(`<h2>${isNew ? 'Add' : 'Edit'} ${cfg.title}</h2>
+    <form class="form" id="rf">${cfg.fields.map(fieldHTML).join('')}
+    ${isTest ? `<fieldset class="full"><legend>Attachments (photos or PDFs of results/letters)</legend><div id="att-list"></div><input type="file" name="__files" multiple accept="image/*,application/pdf"></fieldset>` : ''}
+    <div class="actions">${!isNew && !cfg.noDelete ? '<button type="button" class="btn ghost-danger left" id="rf-del">Delete</button>' : ''}
+    <button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Save</button></div></form>`);
+  const f = $('#rf', box);
+  cfg.fields.forEach(([k]) => { f.elements[k].value = rec[k] ?? ''; });
+  if (isTest) {
+    const drawAtt = () => {
+      const files = state.files.filter(x => x.testId === rec.id);
+      $('#att-list', box).innerHTML = files.length ? `<ul class="loc-edit">${files.map(x => `<li><span style="flex:1">📎 ${esc(x.name)}</span><button type="button" class="btn sm" data-open="${x.id}">Open</button><button type="button" class="btn sm ghost-danger" data-rm="${x.id}">Remove</button></li>`).join('')}</ul>` : '';
+    };
+    drawAtt();
+    $('#att-list', box).onclick = async e => {
+      const o = e.target.closest('[data-open]'), r = e.target.closest('[data-rm]');
+      if (o) { const x = state.files.find(z => z.id === o.dataset.open); window.open(URL.createObjectURL(x.blob), '_blank'); }
+      if (r && confirm('Remove this attachment?')) { await remove('files', r.dataset.rm); drawAtt(); }
+    };
+  }
+  f.onsubmit = async e => {
+    e.preventDefault();
+    cfg.fields.forEach(([k]) => { rec[k] = f.elements[k].value.trim(); });
+    if (rec.endDate && rec.startDate && rec.endDate < rec.startDate) return alert('End date is before the start date.');
+    await save(cfg.store, rec);
+    if (isTest) for (const file of f.elements.__files.files) await save('files', { id: uid(), testId: rec.id, name: file.name, type: file.type, blob: file });
+    closeModal(); render(); toast('Saved');
+  };
+  $('#rf-del', box)?.addEventListener('click', async () => {
+    if (!confirm(`Delete this ${cfg.title}?`)) return;
+    if (isTest) for (const x of state.files.filter(z => z.testId === rec.id)) await remove('files', x.id);
+    await remove(cfg.store, rec.id); closeModal(); render(); toast('Deleted');
+  });
+}
+
+function infectionForm(existing) {
+  const isNew = !existing;
+  const inf = existing ? { ...existing } : { id: uid(), name: '', startDate: todayISO(), endDate: '', status: 'active', locations: [], description: '', symptoms: '', color: nextColor() };
+  let locs = (inf.locations || []).map(l => ({ ...l }));
+  const box = openModal(`<h2>${isNew ? 'New infection' : 'Edit infection'}</h2>
+    <form class="form" id="inf-f">
+      <label class="full">Name / short description *<input name="name" required placeholder="e.g. Abscess on left thigh"></label>
+      <label>Start date *<input type="date" name="startDate" required></label>
+      <label>End date (when healed)<input type="date" name="endDate"></label>
+      <label>Status<select name="status">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
+      <label>Marker colour<input type="color" name="color"></label>
+      <fieldset class="full"><legend>Location(s) — tap the body outline to mark each site</legend>
+        <div class="bodies picker" id="picker" style="max-width:360px;margin:0 auto"></div><ul class="loc-edit" id="loc-list"></ul></fieldset>
+      <label class="full">Description<textarea name="description" placeholder="How it started, possible cause, type (cellulitis, abscess, impetigo, fungal…)"></textarea></label>
+      <label class="full">Symptoms<textarea name="symptoms" placeholder="Redness, swelling, heat, pus, fever, red streaks…"></textarea></label>
+      <div class="actions"><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Save</button></div>
+    </form>`, { wide: true });
+  const f = $('#inf-f', box);
+  ['name', 'startDate', 'endDate', 'status', 'color', 'description', 'symptoms'].forEach(k => { f.elements[k].value = inf[k] || ''; });
+  const draw = () => {
+    const col = f.elements.color.value;
+    const mk = v => locs.map((l, i) => ({ ...l, i })).filter(l => l.view === v).map(l => ({ x: l.x, y: l.y, color: col, num: l.i + 1, id: inf.id, title: l.label }));
+    $('#picker', box).innerHTML = bodySVG('front', mk('front')) + bodySVG('back', mk('back'));
+    $('#loc-list', box).innerHTML = locs.length ? locs.map((l, i) => `<li><span class="num" style="background:${col}">${i + 1}</span><input data-i="${i}" value="${esc(l.label)}"><span class="muted small">${l.view}</span><button type="button" class="btn sm" data-rm="${i}" title="Remove">✕</button></li>`).join('')
+      : '<li class="muted small">No location marked yet.</li>';
+    $$('#picker svg', box).forEach(svg => svg.addEventListener('click', e => {
+      const part = e.target.closest('[data-part]')?.dataset.part;
+      if (!part) return toast('Tap on the body outline itself');
+      const p = svgPoint(svg, e), v = svg.dataset.view;
+      locs.push({ view: v, x: +p.x.toFixed(1), y: +p.y.toFixed(1), label: regionLabel(part, v, p.x, p.y) });
+      draw();
+    }));
+  };
+  $('#loc-list', box).addEventListener('input', e => { if (e.target.dataset.i) locs[+e.target.dataset.i].label = e.target.value; });
+  $('#loc-list', box).addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { locs.splice(+b.dataset.rm, 1); draw(); } });
+  f.elements.color.addEventListener('input', draw);
+  draw();
+  f.onsubmit = async e => {
+    e.preventDefault();
+    ['name', 'startDate', 'endDate', 'status', 'color', 'description', 'symptoms'].forEach(k => { inf[k] = f.elements[k].value.trim(); });
+    if (inf.endDate && inf.endDate < inf.startDate) return alert('End date is before the start date.');
+    if (inf.endDate && inf.status === 'active') inf.status = 'resolved';
+    if (!locs.length && !confirm('No location marked on the body. Save anyway?')) return;
+    inf.locations = locs;
+    await save('infections', inf); closeModal(); go('#infection/' + inf.id); toast('Saved');
+  };
+}
+
+function addPhotos(infId) {
+  const inf = infById(infId); let pending = [];
+  const box = openModal(`<h2>Add photos — ${esc(inf.name)}</h2>
+    <p class="muted small">Tip: for a clear progression, photograph from the same distance, angle and lighting each time, with a ruler or coin next to the area for scale.</p>
+    <div class="file-btns"><label class="btn primary">📷 Take photo<input type="file" accept="image/*" capture="environment" id="ph-cam"></label>
+    <label class="btn">🖼️ Choose from files<input type="file" accept="image/*" multiple id="ph-files"></label></div>
+    <div class="ph-list" id="ph-list"></div>
+    <div class="actions"><button class="btn" data-close>Cancel</button><button class="btn primary" id="ph-save" disabled>Save photos</button></div>`);
+  const drawList = () => {
+    $('#ph-list', box).innerHTML = pending.map((p, i) => `<div class="ph-item"><img src="${p.thumb}" alt=""><div class="row">
+      <label>Date taken<input type="date" data-k="date" data-i="${i}" value="${p.date}"></label>
+      <label style="flex:3">Note<input data-k="note" data-i="${i}" value="${esc(p.note)}" placeholder="optional"></label>
+      <button type="button" class="btn sm" data-rm="${i}" style="align-self:flex-end">✕</button></div></div>`).join('');
+    $('#ph-save', box).disabled = !pending.length;
+  };
+  const onFiles = async e => {
+    for (const file of e.target.files) {
+      try { const r = await processImage(file); pending.push({ ...r, date: toISO(new Date(file.lastModified || Date.now())), note: '' }); }
+      catch (err) { alert(err.message); }
+    }
+    e.target.value = ''; drawList();
+  };
+  $('#ph-cam', box).onchange = onFiles; $('#ph-files', box).onchange = onFiles;
+  $('#ph-list', box).addEventListener('input', e => { const d = e.target.dataset; if (d.k) pending[+d.i][d.k] = e.target.value; });
+  $('#ph-list', box).addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { pending.splice(+b.dataset.rm, 1); drawList(); } });
+  $('#ph-save', box).onclick = async () => {
+    for (const p of pending) await save('photos', { id: uid(), infectionId: infId, date: p.date || todayISO(), note: p.note, blob: p.blob, thumb: p.thumb, w: p.w, h: p.h });
+    closeModal(); render(); toast(`${plural(pending.length, 'photo')} saved`);
+  };
+}
+
+async function deleteInfection(inf) {
+  const ph = photosOf(inf.id).length, nt = state.notes.filter(n => n.infectionId === inf.id).length;
+  if (!confirm(`Delete "${inf.name}"?\n\nThis also deletes its ${plural(ph, 'photo')} and ${plural(nt, 'progress note')}. Linked medications and test results are kept but unlinked.`)) return;
+  for (const p of photosOf(inf.id)) await remove('photos', p.id);
+  for (const n of state.notes.filter(n => n.infectionId === inf.id)) await remove('notes', n.id);
+  for (const s of ['meds', 'tests']) for (const r of state[s].filter(r => r.infectionId === inf.id)) { r.infectionId = ''; await save(s, r); }
+  await remove('infections', inf.id); go('#infections'); toast('Infection deleted');
+}
+
+/* ============================================================
+   Tables
+   ============================================================ */
+const infCell = id => { const i = infById(id); return i ? `<span class="num" style="background:${i.color}">${infNum(i.id)}</span> ${esc(i.name)}` : '<span class="muted">General</span>'; };
+function medsTable(list, showInf = true) {
+  if (!list.length) return '<p class="empty">No medications recorded.</p>';
+  return `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Medication</th><th>Dose</th><th>How</th><th>Frequency</th><th>Start</th><th>End</th>${showInf ? '<th>Infection</th>' : ''}</tr></thead><tbody>
+  ${list.map(m => `<tr class="click" data-edit="meds:${m.id}"><td><b>${esc(m.name)}</b>${isCurrentMed(m) ? '<span class="badge s-monitoring">current</span>' : ''}${m.prescriber ? `<div class="muted small">${esc(m.prescriber)}</div>` : ''}${m.response ? `<div class="small">${esc(m.response)}</div>` : ''}</td>
+    <td>${esc(m.dose)}</td><td>${esc(m.route)}</td><td>${esc(m.frequency)}</td><td>${fmt(m.startDate)}</td><td>${m.endDate ? fmt(m.endDate) : '<span class="muted">ongoing</span>'}</td>${showInf ? `<td>${infCell(m.infectionId)}</td>` : ''}</tr>`).join('')}
+  </tbody></table></div>`;
+}
+function testsTable(list, showInf = true) {
+  if (!list.length) return '<p class="empty">No test results recorded.</p>';
+  return `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Taken</th><th>Test</th><th>Organism / result</th><th>Sensitivities</th><th>Result date</th>${showInf ? '<th>Infection</th>' : ''}</tr></thead><tbody>
+  ${list.map(x => { const nf = state.files.filter(f => f.testId === x.id).length; return `<tr class="click" data-edit="tests:${x.id}"><td>${fmt(x.dateTaken)}</td>
+    <td><b>${esc(x.name)}</b><div class="muted small">${esc(x.type)}${x.requestedBy ? ' · ' + esc(x.requestedBy) : ''}${nf ? ` · 📎 ${nf}` : ''}</div></td>
+    <td>${x.organism ? `<b>${esc(x.organism)}</b><br>` : ''}<span class="pre">${esc(x.result)}</span></td><td class="pre">${esc(x.sensitivity)}</td>
+    <td>${x.dateResult ? fmt(x.dateResult) : '<span class="muted">awaiting</span>'}</td>${showInf ? `<td>${infCell(x.infectionId)}</td>` : ''}</tr>`; }).join('')}
+  </tbody></table></div>`;
+}
+const val = v => v === '' || v == null ? '—' : esc(v);
+function notesTable(list) {
+  if (!list.length) return '<p class="empty">No progress notes yet.</p>';
+  return `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Date</th><th>Severity</th><th>Pain</th><th>Size</th><th>Temp</th><th>Appearance / notes</th></tr></thead><tbody>
+  ${list.map(n => `<tr class="click" data-edit="notes:${n.id}"><td>${fmt(n.date)}</td><td>${n.severity !== '' && n.severity != null ? esc(n.severity) + '/10' : '—'}</td><td>${n.pain !== '' && n.pain != null ? esc(n.pain) + '/10' : '—'}</td><td>${val(n.size)}</td><td>${n.temperature ? esc(n.temperature) + '°C' : '—'}</td>
+    <td>${n.appearance ? `<b>${esc(n.appearance)}</b><br>` : ''}<span class="pre">${esc(n.text)}</span></td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+
+/* ============================================================
+   Views
+   ============================================================ */
+// Dashboard state. range: '3m' | '6m' | '1y' | 'all' | 'custom' (custom uses from/to).
+// mapMode: 'range' = body map shows everything in the period; 'date' = fades infections not active on the slider date.
+const dash = { range: 'all', from: '', to: '', scrub: null, mapMode: 'range', evFilter: '' };
+function dashWindow() {
+  const t = dayNum(todayISO());
+  if (dash.range === 'custom' && dash.from && dash.to) return { from: dayNum(dash.from), to: dayNum(dash.to) };
+  if (RANGE_DAYS[dash.range]) return { from: t - RANGE_DAYS[dash.range], to: t };
+  return null;
+}
+const infInWin = (inf, win) => !win || (dayNum(inf.startDate) <= win.to && (inf.endDate ? dayNum(inf.endDate) : dayNum(todayISO())) >= win.from);
+const spanInWin = (s, e, win) => !win || (s && dayNum(s) <= win.to && (e ? dayNum(e) : dayNum(todayISO())) >= win.from);
+const dayInWin = (d, win) => !win || (d && dayNum(d) >= win.from && dayNum(d) <= win.to);
+function installBanner() {
+  if (!IS_IOS || IS_STANDALONE || localStorage.getItem('hideInstallHint')) return '';
+  return `<div class="banner info no-print"><span>📲 <b>Install on your iPhone/iPad:</b> tap ${SHARE_ICON} <b>Share</b> in Safari, then <b>Add to Home Screen</b>. It then opens like an app and works offline.
+    <br><span class="small">Note: the installed app keeps its own separate storage — install it <b>before</b> entering records (or move them across with Export/Import).</span></span>
+    <button class="btn sm" id="hide-install">Dismiss</button></div>`;
+}
+function backupBanner() {
+  const total = state.infections.length + state.photos.length + state.meds.length + state.tests.length;
+  if (!total) return '';
+  const last = getSetting('meta')?.lastExport, days = last ? dayNum(todayISO()) - dayNum(last.slice(0, 10)) : null;
+  if (days !== null && days < 14) return '';
+  return `<div class="banner no-print"><span>⚠️ ${last ? `Your last backup was ${plural(days, 'day')} ago.` : 'You have not made a backup yet.'} Data is only stored on this device — export a backup file regularly.</span><button class="btn" id="bn-export">Export backup</button></div>`;
+}
+function renderDashboard() {
+  const all = sortedInfections(), win = dashWindow();
+  const infs = all.filter(i => infInWin(i, win)), ids = new Set(infs.map(i => i.id));
+  const linked = r => ids.has(r.infectionId) || !infById(r.infectionId);
+  const periodPhotos = state.photos.filter(p => ids.has(p.infectionId) && dayInWin(p.date, win)).sort(byKey('date'));
+  const medsN = state.meds.filter(m => linked(m) && spanInWin(m.startDate, m.endDate, win)).length;
+  const testsN = state.tests.filter(x => linked(x) && dayInWin(x.dateTaken, win)).length;
+  if (dash.evFilter && !ids.has(dash.evFilter)) dash.evFilter = '';
+  view.innerHTML = `${installBanner()}${backupBanner()}
+  ${all.length ? '' : `<section class="card welcome"><h2>Welcome</h2><p>Keep a clear record of skin infections to show at hospital or GP appointments. Everything is saved privately on this device.</p>
+    <ol><li><b>Add an infection</b> and tap the body outline to mark where it is.</li><li><b>Add photos</b> regularly to show how it changes.</li>
+    <li>Record <b>medications</b>, <b>test results</b> and short <b>progress notes</b>.</li><li>Use <b>Report</b> to print or save a PDF for your appointment, and <b>Backup &amp; data</b> to move your records to another device.</li></ol>
+    <button class="btn primary" id="w-new">+ Add your first infection</button></section>`}
+  <div class="dash">
+    <section class="card"><div class="card-head"><h2>Body map</h2><span class="muted small" id="map-date"></span></div>
+      ${bodiesHTML(infs)}
+      <div id="map-mode" class="small" style="text-align:center;margin-top:.4rem"></div>
+      <div class="legend">${infs.map(i => `<button class="leg" data-inf="${i.id}"><span class="num" style="background:${i.color}">${infNum(i.id)}</span><span class="grow">${esc(i.name)}<br><span class="muted small">${fmt(i.startDate)} – ${i.endDate ? fmt(i.endDate) : 'ongoing'}</span></span>${statusBadge(i)}</button>`).join('')}</div>
+      ${!infs.length && all.length ? '<p class="empty">No infections in this period.</p>' : ''}
+    </section>
+    <section class="card"><div class="card-head"><h2>Timeline</h2>
+      <div class="seg" id="range">${['3m', '6m', '1y', 'all'].map(r => `<button data-r="${r}" class="${dash.range === r ? 'on' : ''}">${r === 'all' ? 'All' : r.toUpperCase()}</button>`).join('')}</div></div>
+      <div class="range-row"><label>From<input type="date" id="tl-from"></label><label>To<input type="date" id="tl-to"></label>
+        <button class="btn sm" id="tl-report">📄 Report for this period</button></div>
+      <div class="range-summary" id="range-summary"></div>
+      <div class="gantt-wrap" id="gantt"></div>
+      <div class="scrub"><input type="range" id="scrub" aria-label="Date">
+        <div class="scrub-info"><b id="scrub-label"></b><span class="muted">Drag to see which infections were active on a single date</span></div></div>
+      <div class="muted small" style="margin-top:.6rem">● photo &nbsp; ◆ test &nbsp; | progress note &nbsp; 💊 medication &nbsp; <span style="color:var(--accent)">┆</span> today</div>
+      <h3 id="strip-title"></h3><div class="strip" id="scrub-photos"></div>
+    </section>
+  </div>
+  <section class="card"><div class="card-head"><h2>${win ? 'Events in this period' : 'All events'}</h2>
+    <select id="ev-filter" style="width:auto"><option value="">All infections</option>${infs.map(i => `<option value="${i.id}">${infNum(i.id)}. ${esc(i.name)}</option>`).join('')}</select></div>
+    <div id="events"></div></section>`;
+  $('#w-new')?.addEventListener('click', () => infectionForm());
+  $('#hide-install')?.addEventListener('click', () => { localStorage.setItem('hideInstallHint', '1'); render(); });
+  const gw = $('#gantt');
+  const g = ganttSVG({ width: Math.max(gw.clientWidth, 520), infs, win, clipId: 'dg' });
+  gw.innerHTML = g.svg;
+  const t = dayNum(todayISO());
+  const shownFrom = win ? win.from : g.dataMin, shownTo = win ? win.to : g.dataMax;
+  const periodText = `${fmt(fromDayNum(shownFrom))} – ${fmt(fromDayNum(shownTo))}`;
+  $('#tl-from').value = fromDayNum(shownFrom); $('#tl-to').value = fromDayNum(shownTo);
+  $('#range-summary').innerHTML = `<b>${win ? 'Showing' : 'Showing everything:'} ${periodText}</b> · ${plural(infs.length, 'infection')} · ${plural(periodPhotos.length, 'photo')} · ${plural(medsN, 'medication')} · ${plural(testsN, 'test')}`;
+  const setRange = () => {
+    let f = $('#tl-from').value, to = $('#tl-to').value;
+    if (!f || !to) return;
+    if (f > to) [f, to] = [to, f];
+    Object.assign(dash, { range: 'custom', from: f, to, scrub: null, mapMode: 'range' }); render();
+  };
+  $('#tl-from').onchange = setRange; $('#tl-to').onchange = setRange;
+  $('#tl-report').onclick = () => { rep.from = win ? fromDayNum(win.from) : ''; rep.to = win ? fromDayNum(win.to) : ''; rep.ids = null; go('#report'); };
+  $('#range').onclick = e => { const b = e.target.closest('[data-r]'); if (b) { Object.assign(dash, { range: b.dataset.r, scrub: null, mapMode: 'range' }); render(); } };
+
+  const photoFig = (i, p) => `<figure class="ph" data-photo="${p.id}"><img src="${p.thumb}" alt="" loading="lazy"><figcaption><b><span class="num" style="background:${i.color};min-width:16px;height:16px;font-size:.65rem">${infNum(i.id)}</span> ${fmtShort(p.date)}</b><span>Day ${dayNum(p.date) - dayNum(i.startDate) + 1}</span></figcaption></figure>`;
+  const sc = $('#scrub'), line = $('#dg-scrub'), sMin = g.min, sMax = g.max - 1;
+  sc.min = sMin; sc.max = sMax; sc.step = 1;
+  sc.value = dash.scrub != null && dash.scrub >= sMin && dash.scrub <= sMax ? dash.scrub : Math.min(Math.max(t, sMin), sMax);
+  const apply = () => {
+    const v = +sc.value;
+    if (dash.mapMode === 'date') {
+      dash.scrub = v;
+      const x = g.X(v + .5), label = (v === t ? 'Today, ' : '') + fmt(fromDayNum(v));
+      line.setAttribute('x1', x); line.setAttribute('x2', x); line.setAttribute('visibility', 'visible');
+      $('#scrub-label').textContent = label; $('#map-date').textContent = 'Active on ' + label;
+      $('#map-mode').innerHTML = '<button class="btn sm" id="show-range">Show the whole period again</button>';
+      $$('.marker, .leg', view).forEach(m => m.classList.toggle('inactive', !isActiveOn(infById(m.dataset.inf), v)));
+      const strip = infs.filter(i => isActiveOn(i, v)).map(i => { const ps = photosOf(i.id).filter(p => dayNum(p.date) <= v); return ps.length ? [i, ps[ps.length - 1]] : null; }).filter(Boolean);
+      $('#strip-title').textContent = 'Latest photo of each infection active on ' + label;
+      $('#scrub-photos').innerHTML = strip.length ? strip.map(([i, p]) => photoFig(i, p)).join('') : '<p class="empty">No photos of infections active on this date.</p>';
+    } else {
+      line.setAttribute('visibility', 'hidden');
+      $('#scrub-label').textContent = '';
+      $('#map-date').textContent = win ? periodText : 'All time';
+      $('#map-mode').innerHTML = '';
+      $$('.marker, .leg', view).forEach(m => m.classList.remove('inactive'));
+      $('#strip-title').textContent = `${win ? 'Photos in this period' : 'All photos'} (${periodPhotos.length})`;
+      $('#scrub-photos').innerHTML = periodPhotos.length ? periodPhotos.map(p => photoFig(infById(p.infectionId), p)).join('') : '<p class="empty">No photos in this period.</p>';
+    }
+  };
+  sc.oninput = () => { dash.mapMode = 'date'; apply(); };
+  $('#map-mode').onclick = e => { if (e.target.id === 'show-range') { dash.mapMode = 'range'; dash.scrub = null; apply(); } };
+  apply();
+  const hl = (id, on) => $$(`.marker[data-inf="${id}"]`, view).forEach(m => m.classList.toggle('hl', on));
+  $$('[data-inf]', view).forEach(el => { el.addEventListener('mouseenter', () => hl(el.dataset.inf, true)); el.addEventListener('mouseleave', () => hl(el.dataset.inf, false)); });
+  const ef = $('#ev-filter'); ef.value = dash.evFilter;
+  const drawEv = () => { dash.evFilter = ef.value; $('#events').innerHTML = eventsHTML(ef.value, win); };
+  ef.onchange = drawEv; drawEv();
+}
+
+function renderInfections() {
+  const infs = sortedInfections().reverse();
+  view.innerHTML = `<div class="page-head"><h1>Infections</h1><button class="btn primary" id="new">+ New infection</button></div>
+  ${infs.length ? `<div class="grid-cards">${infs.map(i => { const ps = photosOf(i.id), last = ps[ps.length - 1];
+    const nt = state.notes.filter(n => n.infectionId === i.id).length, md = state.meds.filter(m => m.infectionId === i.id).length, ts = state.tests.filter(x => x.infectionId === i.id).length;
+    return `<div class="card inf-card" data-go="#infection/${i.id}">${last ? `<img src="${last.thumb}" alt="">` : '<div class="noimg">📷</div>'}
+      <div style="min-width:0"><h3><span class="num" style="background:${i.color}">${infNum(i.id)}</span>${esc(i.name)}</h3>
+      <div class="small">${statusBadge(i).replace('margin-left', 'x')} ${fmt(i.startDate)} – ${i.endDate ? fmt(i.endDate) : 'ongoing'} · ${durationText(i.startDate, i.endDate)}</div>
+      <div class="muted small">${esc((i.locations || []).map(l => l.label).join(', ') || 'No location marked')}</div>
+      <div class="muted small">${plural(ps.length, 'photo')} · ${plural(nt, 'note')} · ${plural(md, 'medication')} · ${plural(ts, 'test')}</div></div></div>`; }).join('')}</div>`
+    : '<div class="card"><p class="empty">No infections recorded yet.</p></div>'}`;
+  $('#new').onclick = () => infectionForm();
+}
+
+function renderInfection(id) {
+  const inf = infById(id);
+  if (!inf) { view.innerHTML = '<div class="card"><p>Infection not found.</p><a href="#infections">Back to list</a></div>'; return; }
+  const photos = photosOf(id), notes = state.notes.filter(n => n.infectionId === id).sort(byKey('date')).reverse();
+  const meds = state.meds.filter(m => m.infectionId === id).sort(byKey('startDate')).reverse();
+  const tests = state.tests.filter(x => x.infectionId === id).sort(byKey('dateTaken')).reverse();
+  view.innerHTML = `<div class="page-head"><div><a href="#infections" class="small">‹ All infections</a>
+    <h1><span class="num big" style="background:${inf.color}">${infNum(id)}</span> ${esc(inf.name)}</h1>
+    <div class="muted">${statusBadge(inf)} &nbsp;Started ${fmt(inf.startDate)} · ${inf.endDate ? 'healed ' + fmt(inf.endDate) : 'ongoing'} · ${durationText(inf.startDate, inf.endDate)}</div></div>
+    <div class="btns"><button class="btn" id="edit">Edit</button><button class="btn ghost-danger" id="del">Delete</button></div></div>
+  <div class="detail">
+    <section class="card"><h2>Location</h2>${bodiesHTML([inf], 'small')}
+      <ul class="loc-labels">${(inf.locations || []).map((l, i) => `<li><span class="num" style="background:${inf.color}">${infNum(id)}</span>${esc(l.label)} <span class="muted small">(${l.view})</span></li>`).join('') || '<li class="empty">No location marked.</li>'}</ul>
+      ${inf.description ? `<h3>Description</h3><p class="pre">${esc(inf.description)}</p>` : ''}
+      ${inf.symptoms ? `<h3>Symptoms</h3><p class="pre">${esc(inf.symptoms)}</p>` : ''}
+    </section>
+    <div style="min-width:0">
+      <section class="card"><div class="card-head"><h2>Photo progression<span class="count">${photos.length}</span></h2>
+        <div class="btns">${photos.length > 1 ? '<button class="btn" id="cmp">Compare</button>' : ''}<button class="btn primary" id="addph">+ Add photos</button></div></div>
+        ${photos.length ? `<div class="strip">${photos.map((p, i) => `<figure class="ph" data-i="${i}"><img src="${p.thumb}" alt="" loading="lazy"><figcaption><b>${fmt(p.date)}</b><span>Day ${dayNum(p.date) - dayNum(inf.startDate) + 1}</span></figcaption></figure>`).join('')}</div>` : '<p class="empty">No photos yet. Add one now and then every day or two to show progression.</p>'}
+      </section>
+      <section class="card"><div class="card-head"><h2>Timeline</h2></div><div class="gantt-wrap" id="ig"></div></section>
+      <section class="card"><div class="card-head"><h2>Progress notes<span class="count">${notes.length}</span></h2><button class="btn" id="addnote">+ Add note</button></div>${notesTable(notes)}</section>
+      <section class="card"><div class="card-head"><h2>Medications<span class="count">${meds.length}</span></h2><button class="btn" id="addmed">+ Add medication</button></div>${medsTable(meds, false)}</section>
+      <section class="card"><div class="card-head"><h2>Test results<span class="count">${tests.length}</span></h2><button class="btn" id="addtest">+ Add test result</button></div>${testsTable(tests, false)}</section>
+      <section class="card"><div class="card-head"><h2>History</h2></div>${eventsHTML(id)}</section>
+    </div></div>`;
+  const ig = $('#ig'); ig.innerHTML = ganttSVG({ width: Math.max(ig.clientWidth, 480), infs: [inf], includeGeneral: false, clipId: 'ig' }).svg;
+  $('#edit').onclick = () => infectionForm(inf);
+  $('#del').onclick = () => deleteInfection(inf);
+  $('#addph').onclick = () => addPhotos(id);
+  $('#cmp')?.addEventListener('click', () => comparePhotos(photos));
+  $$('.ph[data-i]', view).forEach(el => el.onclick = () => openLightbox(photos, +el.dataset.i));
+  $('#addnote').onclick = () => recordForm('notes', null, { infectionId: id });
+  $('#addmed').onclick = () => recordForm('meds', null, { infectionId: id });
+  $('#addtest').onclick = () => recordForm('tests', null, { infectionId: id });
+}
+
+function renderMeds() {
+  const list = [...state.meds].sort(byKey('startDate')).reverse();
+  const cur = list.filter(isCurrentMed);
+  view.innerHTML = `<div class="page-head"><h1>Medications</h1><button class="btn primary" id="add">+ Add medication</button></div>
+    <section class="card"><div class="card-head"><h2>Currently taking<span class="count">${cur.length}</span></h2></div>${medsTable(cur)}</section>
+    <section class="card"><div class="card-head"><h2>All medications<span class="count">${list.length}</span></h2></div>${medsTable(list)}</section>`;
+  $('#add').onclick = () => recordForm('meds');
+}
+function renderTests() {
+  const list = [...state.tests].sort(byKey('dateTaken')).reverse();
+  view.innerHTML = `<div class="page-head"><h1>Test results</h1><button class="btn primary" id="add">+ Add test result</button></div>
+    <section class="card">${testsTable(list)}</section>`;
+  $('#add').onclick = () => recordForm('tests');
+}
+
+/* ---------- Report ---------- */
+const rep = { from: '', to: '', ids: null, photos: 'all' };
+function renderReport() {
+  const infs = sortedInfections();
+  if (rep.ids === null) rep.ids = infs.map(i => i.id);
+  view.innerHTML = `<div class="page-head no-print"><div><h1>Appointment report</h1><div class="muted">A printable summary for your doctor. Use “Print” and choose “Save as PDF” to keep a copy.</div></div>
+    <div class="btns"><button class="btn" id="prof">Edit patient details</button><button class="btn primary" id="print">🖨️ Print / save PDF</button></div></div>
+    <section class="card no-print"><div class="row">
+      <label>From<input type="date" id="r-from"></label><label>To<input type="date" id="r-to"></label>
+      <label>Photos<select id="r-ph"><option value="all">All photos</option><option value="latest">Latest 6 per infection</option><option value="none">No photos</option></select></label></div>
+      <div class="chk-list" id="r-ids">${infs.map(i => `<label class="chk"><input type="checkbox" value="${i.id}" ${rep.ids.includes(i.id) ? 'checked' : ''}><span class="num" style="background:${i.color}">${infNum(i.id)}</span>${esc(i.name)}</label>`).join('')}</div>
+    </section>
+    <div class="card report" id="report"></div>`;
+  $('#r-from').value = rep.from; $('#r-to').value = rep.to; $('#r-ph').value = rep.photos;
+  const upd = () => { rep.from = $('#r-from').value; rep.to = $('#r-to').value; rep.photos = $('#r-ph').value; rep.ids = $$('#r-ids input:checked').map(c => c.value); buildReport(); };
+  ['#r-from', '#r-to', '#r-ph'].forEach(s => $(s).onchange = upd); $('#r-ids').onchange = upd;
+  $('#print').onclick = () => window.print();
+  $('#prof').onclick = () => recordForm('profile', getSetting('profile'), { id: 'profile' });
+  buildReport();
+}
+function buildReport() {
+  revokeURLs('page');
+  const { from, to } = rep, inR = d => d && (!from || d >= from) && (!to || d <= to);
+  const overlaps = (s, e) => s && (!to || s <= to) && (!from || (e || '9999') >= from);
+  const infs = sortedInfections().filter(i => rep.ids.includes(i.id) && overlaps(i.startDate, i.endDate));
+  const ids = new Set(infs.map(i => i.id));
+  const meds = state.meds.filter(m => (ids.has(m.infectionId) || !infById(m.infectionId)) && overlaps(m.startDate, m.endDate)).sort(byKey('startDate'));
+  const tests = state.tests.filter(x => (ids.has(x.infectionId) || !infById(x.infectionId)) && inR(x.dateTaken)).sort(byKey('dateTaken'));
+  const p = getSetting('profile') || {};
+  const prow = (k, v) => v ? `<tr><td>${k}</td><td class="pre">${esc(v)}</td></tr>` : '';
+  const el = $('#report');
+  let h = `<div class="rep-head"><h1>Skin infection record</h1><span class="muted">Generated ${fmt(todayISO())}${from || to ? ` · Period ${from ? fmt(from) : 'start'} – ${to ? fmt(to) : 'today'}` : ''}</span></div>
+    <table class="kv">${prow('Name', p.name)}${prow('Date of birth', p.dob && fmt(p.dob))}${prow('NHS / hospital no.', p.hospitalNumber)}${prow('GP', p.gp)}
+    ${prow('Allergies', p.allergies)}${prow('Other conditions', p.conditions)}${prow('Notes', p.notes)}</table>
+    ${!p.name ? '<p class="muted small no-print">Tip: add your name, date of birth and allergies with “Edit patient details”.</p>' : ''}
+    <h2>Summary</h2>
+    ${infs.length ? `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>#</th><th>Infection</th><th>Location(s)</th><th>Start</th><th>Healed</th><th>Duration</th><th>Status</th></tr></thead><tbody>
+    ${infs.map(i => `<tr><td><span class="num" style="background:${i.color}">${infNum(i.id)}</span></td><td><b>${esc(i.name)}</b></td><td>${esc((i.locations || []).map(l => l.label).join(', '))}</td><td>${fmt(i.startDate)}</td><td>${i.endDate ? fmt(i.endDate) : 'ongoing'}</td><td>${durationText(i.startDate, i.endDate)}</td><td>${STATUS[i.status]}</td></tr>`).join('')}
+    </tbody></table></div>` : '<p class="empty">No infections in this period.</p>'}
+    <div class="rep-maps" style="margin-top:1rem"><div>${bodiesHTML(infs)}</div><div id="rep-gantt"></div></div>
+    <h2>Medications</h2>${medsTable(meds)}
+    <h2>Test results</h2>${testsTable(tests)}`;
+  infs.forEach(i => {
+    let ps = photosOf(i.id).filter(x => inR(x.date));
+    if (rep.photos === 'latest') ps = ps.slice(-6); if (rep.photos === 'none') ps = [];
+    const notes = state.notes.filter(n => n.infectionId === i.id && inR(n.date)).sort(byKey('date'));
+    h += `<section class="rep-inf"><h2><span class="num" style="background:${i.color}">${infNum(i.id)}</span> ${esc(i.name)}</h2>
+      <div class="rep-inf-top"><div>${bodiesHTML([i])}</div><div>
+        <table class="kv">${prow('Status', STATUS[i.status])}${prow('Started', fmt(i.startDate))}${prow('Healed', i.endDate ? fmt(i.endDate) : 'ongoing')}${prow('Duration', durationText(i.startDate, i.endDate))}
+        ${prow('Location(s)', (i.locations || []).map(l => `${l.label} (${l.view})`).join('\n'))}${prow('Description', i.description)}${prow('Symptoms', i.symptoms)}</table></div></div>
+      ${notes.length ? `<h3>Progress notes</h3>${notesTable(notes)}` : ''}
+      ${ps.length ? `<h3>Photos (${ps.length})</h3><div class="rep-photos">${ps.map(x => `<figure><img src="${objURL(x.blob, 'page')}" alt=""><figcaption><b>${fmt(x.date)}</b> · Day ${dayNum(x.date) - dayNum(i.startDate) + 1}${x.note ? '<br>' + esc(x.note) : ''}</figcaption></figure>`).join('')}</div>` : ''}
+    </section>`;
+  });
+  el.innerHTML = h;
+  $('#rep-gantt').innerHTML = ganttSVG({ width: 720, infs, range: 'all', clipId: 'rg' }).svg;
+}
+
+/* ---------- Data / backup ---------- */
+function blobToDataURL(b) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(b); }); }
+function dataURLToBlob(u) {
+  const [head, b64] = u.split(','), mime = (head.match(/data:([^;]+)/) || [])[1] || 'application/octet-stream';
+  const bin = atob(b64), arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], { type: mime });
+}
+async function buildExport() {
+  const out = { app: 'skin-infection-tracker', version: 1, exportedAt: new Date().toISOString(), data: {} };
+  for (const s of STORES) out.data[s] = await Promise.all(state[s].map(async r => { const o = { ...r }; if (o.blob instanceof Blob) o.blob = await blobToDataURL(o.blob); return o; }));
+  return new Blob([JSON.stringify(out)], { type: 'application/json' });
+}
+async function markExported() { await save('settings', { ...(getSetting('meta') || { id: 'meta' }), lastExport: new Date().toISOString() }); }
+async function exportData(share) {
+  toast('Preparing backup file…');
+  const blob = await buildExport(), name = `skin-tracker-backup-${todayISO()}.json`;
+  // On iPhone/iPad, downloads from a Home Screen app are unreliable — use the share sheet (Save to Files, AirDrop, Mail…).
+  if (share || IS_IOS) {
+    const file = new File([blob], name, { type: 'application/json' });
+    if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Skin tracker backup' }); await markExported(); render(); } catch (e) { if (e.name !== 'AbortError') alert(e.message); } return; }
+    toast('Sharing is not supported here — downloading instead');
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  await markExported(); render(); toast(`Backup saved as ${name} (${(blob.size / 1048576).toFixed(1)} MB)`, 4000);
+}
+async function importData(file, mode) {
+  let obj; try { obj = JSON.parse(await file.text()); } catch { return alert('This is not a valid backup file.'); }
+  if (obj?.app !== 'skin-infection-tracker' || !obj.data) return alert('This file is not a Skin Tracker backup.');
+  if (mode === 'replace' && !confirm('Replace ALL data on this device with the contents of this file?\n\nAnything not in the file will be lost.')) return;
+  let added = 0, updated = 0, skipped = 0;
+  for (const s of STORES) {
+    const recs = (obj.data[s] || []).filter(r => r && r.id), toPut = [];
+    for (const r of recs) {
+      if (s === 'settings' && r.id === 'meta') continue;
+      const ex = mode === 'replace' ? null : state[s].find(x => x.id === r.id);
+      if (ex && (ex.updatedAt || '') >= (r.updatedAt || '')) { skipped++; continue; }
+      if (typeof r.blob === 'string' && r.blob.startsWith('data:')) r.blob = dataURLToBlob(r.blob);
+      toPut.push(r); ex ? updated++ : added++;
+    }
+    await tx(s, 'readwrite', st => { if (mode === 'replace' && !(s === 'settings')) st.clear(); toPut.forEach(r => st.put(r)); });
+  }
+  await loadAll(); render();
+  alert(`Import complete.\n\nAdded: ${added}\nUpdated: ${updated}\nUnchanged: ${skipped}`);
+}
+async function renderData() {
+  const meta = getSetting('meta'), c = s => state[s].length;
+  view.innerHTML = `<div class="page-head"><div><h1>Backup &amp; data</h1><div class="muted">All data is stored only in this browser on this device. Nothing is uploaded anywhere.</div></div></div>
+  <section class="card"><h2>Export backup</h2>
+    <p>Creates one file containing all records, photos and attachments. Keep it safe (it contains medical information) and use it to move your data to another device or browser.</p>
+    <div class="btns">${IS_IOS ? `<button class="btn primary" id="exp">${SHARE_ICON} Export backup (Save to Files / AirDrop)…</button>`
+      : `<button class="btn primary" id="exp">⬇️ Download backup file</button>${navigator.canShare ? '<button class="btn" id="exp-share">📤 Share / send file…</button>' : ''}`}</div>
+    <p class="muted small">Last backup: ${meta?.lastExport ? new Date(meta.lastExport).toLocaleString('en-GB') : 'never'}</p></section>
+  <section class="card"><h2>Import backup</h2>
+    <p>Open a backup file exported from this app on any device.</p>
+    <div class="row" style="align-items:flex-end"><label>Backup file<input type="file" id="imp-file" accept=".json,application/json"></label>
+    <label>Mode<select id="imp-mode"><option value="merge">Merge — add new records, keep the newest version of each</option><option value="replace">Replace — wipe this device and use the file</option></select></label>
+    <button class="btn primary" id="imp" disabled style="flex:0 0 auto">Import</button></div></section>
+  <section class="card"><h2>On this device</h2>
+    <table class="kv"><tr><td>Infections</td><td>${c('infections')}</td></tr><tr><td>Photos</td><td>${c('photos')}</td></tr><tr><td>Progress notes</td><td>${c('notes')}</td></tr>
+    <tr><td>Medications</td><td>${c('meds')}</td></tr><tr><td>Test results</td><td>${c('tests')} (${c('files')} attachments)</td></tr>
+    <tr><td>Running as installed app</td><td>${IS_STANDALONE ? 'Yes' : 'No (browser tab)'}</td></tr>
+    <tr><td>Available offline</td><td>${navigator.serviceWorker?.controller ? 'Yes' : 'No — open from the web address once while online'}</td></tr>
+    <tr><td>Storage used</td><td id="st-used">…</td></tr><tr><td>Protected from clean-up</td><td id="st-persist">…</td></tr></table></section>
+  <section class="card danger-zone"><h2>Delete all data</h2><p>Permanently removes everything from this device. Export a backup first.</p><button class="btn danger" id="wipe">Delete everything</button></section>`;
+  $('#exp').onclick = () => exportData(false);
+  $('#exp-share')?.addEventListener('click', () => exportData(true));
+  $('#imp-file').onchange = e => { $('#imp').disabled = !e.target.files.length; };
+  $('#imp').onclick = () => importData($('#imp-file').files[0], $('#imp-mode').value);
+  $('#wipe').onclick = async () => {
+    if (!confirm('Delete ALL infections, photos, medications and test results from this device?')) return;
+    if (prompt('Type DELETE to confirm') !== 'DELETE') return;
+    for (const s of STORES) await tx(s, 'readwrite', st => st.clear());
+    await loadAll(); go('#dashboard'); toast('All data deleted');
+  };
+  try { const e = await navigator.storage.estimate(); $('#st-used').textContent = `${(e.usage / 1048576).toFixed(1)} MB of ${(e.quota / 1073741824).toFixed(1)} GB available`; } catch { $('#st-used').textContent = 'unknown'; }
+  try { const p = await navigator.storage.persisted(); $('#st-persist').innerHTML = p ? 'Yes' : 'No — the browser may clear data if the device runs low on space. <button class="btn sm" id="persist">Request protection</button>';
+    $('#persist')?.addEventListener('click', async () => { const ok = await navigator.storage.persist(); toast(ok ? 'Storage protected' : 'The browser declined — keep regular backups'); renderData(); }); } catch { $('#st-persist').textContent = 'unknown'; }
+}
+
+/* ============================================================
+   Router & global handlers
+   ============================================================ */
+const routes = { dashboard: renderDashboard, infections: renderInfections, infection: renderInfection, meds: renderMeds, tests: renderTests, report: renderReport, data: renderData };
+const currentRoute = () => (location.hash.slice(1) || 'dashboard').split('/');
+function render() {
+  revokeURLs('page');
+  const [r, arg] = currentRoute();
+  (routes[r] || renderDashboard)(arg);
+  const navKey = r === 'infection' ? 'infections' : (routes[r] ? r : 'dashboard');
+  $$('nav a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + navKey));
+}
+view.addEventListener('click', e => {
+  if (e.target.closest('#bn-export')) return exportData(false);
+  const ph = e.target.closest('[data-photo]'); if (ph) { e.stopPropagation(); return openPhotoById(ph.dataset.photo); }
+  const ed = e.target.closest('[data-edit]');
+  if (ed) { const [s, id] = ed.dataset.edit.split(':'); const r = state[s].find(x => x.id === id); if (r) recordForm(s, r); return; }
+  const g = e.target.closest('[data-go]'); if (g) return go(g.dataset.go);
+  const inf = e.target.closest('.marker[data-inf], .leg[data-inf], .g-row[data-inf]');
+  if (inf && !e.target.closest('.picker')) go('#infection/' + inf.dataset.inf);
+});
+$('#hdr-new').onclick = () => infectionForm();
+let lastW = innerWidth, rt;
+addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => {
+  if (Math.abs(innerWidth - lastW) < 40) return; lastW = innerWidth;
+  if (['dashboard', 'infection'].includes(currentRoute()[0]) && $('#modal').classList.contains('hidden')) render(); }, 250); });
+
+(async function init() {
+  try { db = await openDB(); await loadAll(); }
+  catch (e) { view.innerHTML = `<div class="card"><h2>Storage unavailable</h2><p>This browser blocked local storage (${esc(e?.message || e)}). Private/incognito windows often do this — open the app in a normal window.</p></div>`; return; }
+  addEventListener('hashchange', render);
+  render();
+  if (IS_STANDALONE) requestPersist();
+})();
+// Offline support (only possible when served from a web address, not a local file)
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').catch(err => console.warn('Offline cache unavailable:', err));
+}
+</script>
+</body>
+</html>
