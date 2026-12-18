@@ -1,7 +1,7 @@
 // Offline cache for the app's own files. Your records are NOT here — they live in the
 // browser's on-device database and are never sent anywhere.
 // Bump VERSION whenever you upload a changed index.html so devices pick up the update.
-const VERSION = 'skin-tracker-v4';
+const VERSION = 'skin-tracker-v5';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest',
   'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
