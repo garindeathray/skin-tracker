@@ -301,38 +301,92 @@ const nextColor = () => PALETTE[state.infections.length % PALETTE.length];
 /* ============================================================
    Body outline (SVG)
    ============================================================ */
-const BODY_SHAPES = [
-  { p: 'thighA', t: 'limb', d: 'M84,206 L80,318', w: 34 }, { p: 'thighB', t: 'limb', d: 'M116,206 L120,318', w: 34 },
-  { p: 'shinA', t: 'limb', d: 'M80,318 L78,416', w: 25 }, { p: 'shinB', t: 'limb', d: 'M120,318 L122,416', w: 25 },
-  { p: 'footA', t: 'ell', cx: 75, cy: 430, rx: 13, ry: 8 }, { p: 'footB', t: 'ell', cx: 125, cy: 430, rx: 13, ry: 8 },
-  { p: 'upperArmA', t: 'limb', d: 'M67,94 L51,168', w: 23 }, { p: 'upperArmB', t: 'limb', d: 'M133,94 L149,168', w: 23 },
-  { p: 'forearmA', t: 'limb', d: 'M51,168 L41,246', w: 19 }, { p: 'forearmB', t: 'limb', d: 'M149,168 L159,246', w: 19 },
-  { p: 'handA', t: 'ell', cx: 38, cy: 265, rx: 9, ry: 15 }, { p: 'handB', t: 'ell', cx: 162, cy: 265, rx: 9, ry: 15 },
-  { p: 'torso', t: 'path', d: 'M62,84 Q100,70 138,84 Q143,112 139,140 Q133,172 136,212 Q100,226 64,212 Q67,172 61,140 Q57,112 62,84 Z' },
-  { p: 'neck', t: 'rect', x: 90, y: 50, w: 20, h: 30 },
-  { p: 'head', t: 'ell', cx: 100, cy: 32, rx: 19, ry: 24 },
+const LINE = '#475569', SKIN = '#f8fafc', DETAIL = '#94a3b8';
+const mirrorX = d => d.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => `${+(200 - x).toFixed(1)},${y}`);
+
+// Visible outline: the right half of the figure (x ≥ 100), traced from the top of the head down to the crotch.
+// It is mirrored for the left half and drawn as one smooth curve.
+const HALF_OUTLINE = [
+  [100, 7], [110, 9], [117, 16], [120, 26],
+  [121, 30], [124, 31], [124.5, 37], [122, 43], [119.5, 44.5],                  // ear
+  [117, 50], [111, 56], [108, 60], [108, 66],                                    // jaw, neck
+  [113, 71], [122, 75], [131, 78], [138, 83], [142, 91], [144, 102],             // trapezius, shoulder
+  [146, 120], [148.5, 140], [151.5, 161], [155, 186], [158, 211], [160.5, 233],  // outer arm
+  [164, 243], [166.5, 254], [167, 265], [165, 275], [161, 280.5], [156, 280.5],  // hand
+  [153, 273], [152, 261], [151.5, 248], [150.5, 237],                            // inner hand, wrist
+  [147.5, 213], [143.5, 189], [140, 166], [137, 142], [135, 124], [133, 109],    // inner arm to armpit
+  [132, 126], [130.5, 148], [129.5, 167], [132, 186], [136, 204],                // torso side, waist, hip
+  [138, 223], [137, 249], [134, 280], [131, 305], [130, 323],                    // outer thigh, knee
+  [131, 346], [129, 371], [124.5, 395], [121, 414],                              // calf, ankle
+  [124, 424], [127, 433], [126, 440], [120, 443.5], [112, 443.5], [107, 440], [106, 432], // foot
+  [108, 420], [108, 410], [106, 385], [107, 355], [106, 330], [105, 305],        // inner leg
+  [104, 270], [103, 245], [100.8, 228],                                          // inner thigh
 ];
-const LINE = '#64748b', SKIN = '#f1f5f9';
-function shapeSVG(s, outline) {
-  const col = outline ? LINE : SKIN, dp = `data-part="${s.p}"`;
-  if (s.t === 'limb') return `<path ${dp} d="${s.d}" fill="none" stroke="${col}" stroke-width="${s.w + (outline ? 3 : 0)}" stroke-linecap="round"/>`;
-  const st = outline ? ` stroke="${col}" stroke-width="3"` : '';
-  if (s.t === 'path') return `<path ${dp} d="${s.d}" fill="${col}"${st}/>`;
-  if (s.t === 'rect') return `<rect ${dp} x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" fill="${col}"${st}/>`;
-  return `<ellipse ${dp} cx="${s.cx}" cy="${s.cy}" rx="${s.rx}" ry="${s.ry}" fill="${col}"${st}/>`;
+function smoothClosedPath(pts) {
+  // Catmull-Rom spline through the points, as cubic Béziers
+  const n = pts.length, f = v => +v.toFixed(1);
+  let d = `M${pts[0][0]},${pts[0][1]}`;
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+    d += ` C${f(p1[0] + (p2[0] - p0[0]) / 6)},${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)},${f(p2[1] - (p3[1] - p1[1]) / 6)} ${p2[0]},${p2[1]}`;
+  }
+  return d + ' Z';
 }
-const BODY_BASE = BODY_SHAPES.map(s => shapeSVG(s, true)).join('') + BODY_SHAPES.map(s => shapeSVG(s, false)).join('');
+const BODY_OUTLINE = smoothClosedPath([...HALF_OUTLINE, ...HALF_OUTLINE.slice(1).reverse().map(([x, y]) => [200 - x, y])]);
+const both = d => d + ' ' + mirrorX(d);
+const BODY_DETAIL = {
+  front: [
+    both('M103,84 Q113,80.5 125,81.5'),                        // collarbones
+    both('M112,316 Q118,320 124,316'),                         // knees
+    both('M161.5,248 Q157.5,256 160,266'),                     // thumbs
+    both('M132,207 Q118,214 104,226'),                         // hip creases
+  ].join(' '),
+  back: [
+    'M100,86 L100,186', 'M100,198 L100,226',                   // spine, buttock cleft
+    'M93.5,55.5 Q100,58.5 106.5,55.5',                         // nape
+    both('M112,96 Q120,108 116,126'),                          // shoulder blades
+    both('M100,226 Q114,233 133,224'),                         // buttock folds
+    both('M111,322 L125,322'),                                 // backs of knees
+    both('M144,163 L149,165'),                                 // elbows
+    both('M161.5,248 Q157.5,256 160,266'),                     // thumbs
+  ].join(' '),
+};
+const BODY_DOTS = { front: [[100, 170, 1.7], [87, 119, 1.2], [113, 119, 1.2]], back: [] };
+
+// Invisible tap areas, used to name the body part that was tapped. Right side (B) is mirrored to make the left (A).
+const HIT_B = [
+  { p: 'thigh', t: 'limb', d: 'M118,214 L120,312', w: 34 }, { p: 'shin', t: 'limb', d: 'M120,312 L115,414', w: 25 },
+  { p: 'foot', t: 'ell', cx: 116, cy: 434, rx: 12, ry: 10 },
+  { p: 'upperArm', t: 'limb', d: 'M138,98 L147,164', w: 20 }, { p: 'forearm', t: 'limb', d: 'M147,164 L156,236', w: 17 },
+  { p: 'hand', t: 'ell', cx: 159.5, cy: 259, rx: 9.5, ry: 22 },
+];
+const BODY_SHAPES = [
+  ...HIT_B.map(s => ({ ...s, p: s.p + 'A', d: s.d && mirrorX(s.d), cx: s.cx && 200 - s.cx })),
+  ...HIT_B.map(s => ({ ...s, p: s.p + 'B' })),
+  { p: 'torso', t: 'path', d: 'M68,76 L132,76 L141,92 L135,110 L132,140 L129.5,166 L134,190 L138,214 Q100,238 62,214 L66,190 L70.5,166 L68,140 L65,110 L59,92 Z' },
+  { p: 'neck', t: 'rect', x: 91, y: 52, w: 18, h: 26 },
+  { p: 'head', t: 'ell', cx: 100, cy: 32, rx: 22, ry: 26 },
+];
+function hitSVG(s) {
+  const dp = `data-part="${s.p}"`, clear = 'rgba(0,0,0,0)';
+  if (s.t === 'limb') return `<path ${dp} d="${s.d}" fill="none" stroke="${clear}" stroke-width="${s.w}" stroke-linecap="round"/>`;
+  if (s.t === 'path') return `<path ${dp} d="${s.d}" fill="${clear}"/>`;
+  if (s.t === 'rect') return `<rect ${dp} x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" fill="${clear}"/>`;
+  return `<ellipse ${dp} cx="${s.cx}" cy="${s.cy}" rx="${s.rx}" ry="${s.ry}" fill="${clear}"/>`;
+}
+const BODY_HIT = BODY_SHAPES.map(hitSVG).join('');
 function bodySVG(view, markers = []) {
-  const detail = view === 'front'
-    ? `<circle cx="100" cy="180" r="1.6" fill="${LINE}" pointer-events="none"/>`
-    : `<path d="M100,88 L100,190 M100,196 L100,216" stroke="#cbd5e1" stroke-width="1.5" pointer-events="none"/>`;
+  const detail = `<path d="${BODY_OUTLINE}" fill="${SKIN}" stroke="${LINE}" stroke-width="2" stroke-linejoin="round"/>
+    <path d="${BODY_DETAIL[view]}" fill="none" stroke="${DETAIL}" stroke-width="1.3" stroke-linecap="round" pointer-events="none"/>
+    ${BODY_DOTS[view].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${DETAIL}" pointer-events="none"/>`).join('')}
+    ${BODY_HIT}`;
   const [l, r] = view === 'front' ? ['R', 'L'] : ['L', 'R'];
   const mk = markers.map(m => `<g class="marker ${m.cls || ''}" data-inf="${m.id}" transform="translate(${m.x},${m.y})">
     <circle r="8" fill="${m.color}" stroke="#fff" stroke-width="2"/>
     <text y="3.2" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">${m.num}</text>
     <title>${esc(m.title)}</title></g>`).join('');
   return `<svg class="body-svg" data-view="${view}" viewBox="0 0 200 462" xmlns="http://www.w3.org/2000/svg">
-    ${BODY_BASE}${detail}
+    ${detail}
     <text x="100" y="456" text-anchor="middle" font-size="11" font-weight="700" fill="#94a3b8" letter-spacing="2" font-family="system-ui,sans-serif">${view.toUpperCase()}</text>
     <text x="14" y="456" font-size="12" font-weight="700" fill="#94a3b8" font-family="system-ui,sans-serif">${l}</text>
     <text x="186" y="456" text-anchor="end" font-size="12" font-weight="700" fill="#94a3b8" font-family="system-ui,sans-serif">${r}</text>
